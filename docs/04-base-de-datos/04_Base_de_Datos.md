@@ -8,7 +8,7 @@ El modelo conceptual se construyó a partir de las épicas e historias de usuari
 
 | **Entidad** | **Tipo** | **Qué representa** | **Justificación** | **Fuente** |
 | --- | --- | --- | --- | --- |
-| USUARIO | Fuerte | Cuenta de acceso y datos personales de cualquier persona que usa el sistema | Todos los roles inician sesión y tienen datos personales; el documento y el nombre de usuario deben ser únicos | RF-25 a RF-28, RF-38, RF-39 · RN-02, RN-30, RN-51 |
+| USUARIO | Fuerte | Cuenta de acceso y datos personales de cualquier persona que usa el sistema | Todos los roles inician sesión y tienen datos personales; el documento y el correo electrónico deben ser únicos | RF-25 a RF-28, RF-39, RF-40 · RN-02, RN-30, RN-51, RN-56 |
 | ROL | Fuerte | Perfil de acceso: Administrador, Recepcionista, Entrenador o Cliente | Cada usuario tiene un rol y los permisos dependen del rol | RF-28, RF-37 · RN-31, RN-32, RN-33 · RES-01 |
 | PERMISO | Fuerte | Funcionalidad del sistema que puede concederse a un rol | El administrador configura los permisos de cada rol | RF-37 · RN-32, RN-33 · RNF-02 |
 | CLIENTE | Especialización de USUARIO | Persona que usa los servicios del gimnasio | Tiene membresías e inscripciones propias | RF-01 a RF-06, RF-15, RF-19 · RN-01 a RN-05 |
@@ -22,6 +22,8 @@ El modelo conceptual se construyó a partir de las épicas e historias de usuari
 | ESPACIO | Fuerte | Lugar del gimnasio donde se realizan las actividades | Evita cruces de programaciones en el mismo lugar | RF-32 · RN-14, RN-44 |
 | INSCRIPCION | Asociativa (CLIENTE – PROGRAMACION) | Registro de un cliente en una actividad programada | Resuelve la relación N:M entre clientes y programaciones, con fecha, estado e historial propios | RF-15 a RF-17, RF-19 · RN-17 a RN-21, RN-40 a RN-42 |
 | CONFIGURACION | Fuerte (registro único) | Parámetros generales del gimnasio | Guarda los días de aviso de vencimiento que define el administrador | RF-36 · RN-49, RN-54 |
+| TOKEN_CONTRASENA | Débil en existencia (depende de USUARIO) | Enlace de creación de contraseña o código de recuperación de un usuario | Debe conservarse con su vencimiento y sus intentos para validarlo, aunque un servicio se reinicie | RF-27, RF-40 · RN-53, RN-56 · RNF-11 · RES-12 |
+| AVISO_VENCIMIENTO | Débil en existencia (depende de MEMBRESIA) | Registro de un aviso de vencimiento enviado al cliente | Evita enviar más de un aviso por membresía | RF-41 · RN-58 |
 
 ### 18.2. Elementos que no son entidades
 
@@ -31,24 +33,23 @@ El modelo conceptual se construyó a partir de las épicas e historias de usuari
 | Dashboard y reportes | Su información se calcula a partir de clientes, membresías y programaciones (RN-27); no se almacena. |
 | Cupo disponible | Es un dato derivado: capacidad máxima de la actividad menos inscripciones activas (RN-45). |
 | Estado "próxima a vencer" | Es una clasificación calculada con la fecha de vencimiento y los días de aviso (RN-10). |
-| Código de recuperación de contraseña | No se almacena en la base de datos; el servidor lo conserva temporalmente (RN-53, RES-12). |
+| Contenido de los correos | No se almacena: el servicio de notificaciones lo arma al enviar. Del aviso de vencimiento solo se registra que se envió (AVISO_VENCIMIENTO). |
 | Sesión de usuario | El inicio y cierre de sesión no requieren persistencia en el modelo. |
 
 ## 19. Definición de atributos
 
-Tipos de dato conceptuales: **Entero**, **Decimal**, **Texto**, **Fecha**, **Hora** y **Lista de valores** (texto restringido a valores definidos). Los tipos físicos de MySQL se definen en el modelo lógico.
+Tipos de dato conceptuales: **Entero**, **Decimal**, **Texto**, **Fecha**, **Hora**, **Fecha y hora** y **Lista de valores** (texto restringido a valores definidos). Los tipos físicos de MySQL se definen en el modelo lógico.
 
 ### 19.1. USUARIO
 
 | **Atributo** | **Descripción** | **Tipo** | **Obligatorio** | **Observación** |
 | --- | --- | --- | --- | --- |
 | idUsuario | Identificador del usuario | Entero | Sí | Clave primaria |
-| nombreUsuario | Nombre para iniciar sesión | Texto | Sí | Único (RN-51) |
-| contraseña | Credencial de acceso | Texto | Sí | Se almacena mediante un hash seguro de contraseña, nunca en texto plano ni con cifrado reversible (RNF-01) |
+| correo | Correo electrónico | Texto | Sí | Único. Identifica la cuenta para iniciar sesión, recibir el enlace de creación de contraseña y recuperar la contraseña (RN-51, RN-56) |
+| contraseña | Credencial de acceso | Texto | No | Vacía hasta que el usuario la crea con el enlace (RN-56). Se almacena mediante un hash seguro de contraseña, nunca en texto plano ni con cifrado reversible (RNF-01) |
 | nombre | Nombre completo | Texto | Sí | RN-01, RN-23 |
 | documento | Número de documento | Texto | Sí | Único entre todos los usuarios (RN-02) |
-| telefono | Teléfono de contacto | Texto | Sí | También se usa para recuperar la contraseña (RF-27) |
-| correo | Correo electrónico | Texto | No | Opcional (RN-01, RN-23); si está registrado, también puede usarse para recuperar la contraseña (RF-27) |
+| telefono | Teléfono de contacto | Texto | No | Opcional (RN-01, RN-23) |
 | estado | Estado de la cuenta | Lista de valores | Sí | Activo / Inactivo. Un usuario inactivo no puede iniciar sesión (RN-05, RN-48) |
 
 ### 19.2. ROL
@@ -157,7 +158,26 @@ Son especializaciones de USUARIO: heredan su identificador y sus atributos. No t
 | idConfiguracion | Identificador del registro | Entero | Sí | Clave primaria. Existe un único registro |
 | diasAvisoVencimiento | Días de anticipación para clasificar una membresía como próxima a vencer | Entero | Sí | Mínimo 1 (RN-49, RN-54) |
 
-### 19.14. Atributos de las relaciones N:M
+### 19.14. TOKEN_CONTRASENA
+
+| **Atributo** | **Descripción** | **Tipo** | **Obligatorio** | **Observación** |
+| --- | --- | --- | --- | --- |
+| idToken | Identificador del token | Entero | Sí | Clave primaria |
+| tipo | Para qué sirve | Lista de valores | Sí | Creación (enlace, RN-56) / Recuperación (código, RN-53) |
+| valor | Token del enlace o código de recuperación | Texto | Sí | Se almacena su hash, nunca el valor en claro (RNF-11) |
+| fechaExpiracion | Momento en que vence | Fecha y hora | Sí | Creación: 24 horas (RN-56). Recuperación: 15 minutos (RN-53) |
+| intentosFallidos | Intentos fallidos de validación | Entero | Sí | Solo cuenta en Recuperación; máximo 3 (RN-53) |
+| fechaUso | Momento en que se usó | Fecha y hora | No | Vacía mientras no se use. Un token usado deja de ser válido (un solo uso) |
+| fechaCreacion | Momento en que se generó | Fecha y hora | Sí | — |
+
+### 19.15. AVISO_VENCIMIENTO
+
+| **Atributo** | **Descripción** | **Tipo** | **Obligatorio** | **Observación** |
+| --- | --- | --- | --- | --- |
+| idAviso | Identificador del aviso | Entero | Sí | Clave primaria |
+| fechaEnvio | Momento en que se envió el correo | Fecha y hora | Sí | Una membresía tiene como máximo un aviso (RN-58) |
+
+### 19.16. Atributos de las relaciones N:M
 
 | **Relación** | **Atributo** | **Descripción** | **Tipo** | **Obligatorio** | **Observación** |
 | --- | --- | --- | --- | --- | --- |
@@ -172,7 +192,7 @@ Todas las entidades usan un identificador artificial como clave primaria, porque
 
 | **Entidad** | **Clave primaria** | **Claves candidatas (únicas)** | **Justificación** |
 | --- | --- | --- | --- |
-| USUARIO | idUsuario | documento (RN-02), nombreUsuario (RN-51) | El documento y el nombre de usuario son únicos, pero editables |
+| USUARIO | idUsuario | documento (RN-02), correo (RN-51) | El documento y el correo son únicos, pero editables |
 | ROL | idRol | nombre | Los cuatro roles son fijos (RN-31) |
 | PERMISO | idPermiso | nombre | — |
 | CLIENTE | idUsuario | — | Clave heredada de USUARIO por la especialización |
@@ -186,6 +206,8 @@ Todas las entidades usan un identificador artificial como clave primaria, porque
 | ESPACIO | idEspacio | — | No hay identificador natural |
 | INSCRIPCION | idInscripcion | — | Un cliente puede volver a inscribirse en la misma programación después de cancelar (RN-42), por lo que la pareja cliente–programación no es única |
 | CONFIGURACION | idConfiguracion | — | Registro único |
+| TOKEN_CONTRASENA | idToken | — | Un usuario acumula varios tokens: el enlace de creación y los códigos de recuperación que solicite |
+| AVISO_VENCIMIENTO | idAviso | idMembresia (RN-58) | Cada membresía genera como máximo un aviso |
 
 ## 21. Definición de relaciones
 
@@ -205,6 +227,8 @@ La participación se expresa como **(mínimo, máximo)** de cada entidad en la r
 | ENTRENADOR | dirige | PROGRAMACION | 1:N | Entrenador (0,N) · Programación (1,1) | Toda programación tiene un entrenador activo (RN-15, RN-16) |
 | CLIENTE | realiza | INSCRIPCION | 1:N | Cliente (0,N) · Inscripción (1,1) | Un cliente se inscribe en varias programaciones (RF-15, RF-19) |
 | PROGRAMACION | recibe | INSCRIPCION | 1:N | Programación (0,N) · Inscripción (1,1) | Las inscripciones activas no superan la capacidad (RN-18) |
+| USUARIO | solicita | TOKEN_CONTRASENA | 1:N | Usuario (0,N) · Token (1,1) | El usuario recibe un enlace al registrarse y puede pedir varios códigos de recuperación (RN-53, RN-56) |
+| MEMBRESIA | genera | AVISO_VENCIMIENTO | 1:1 | Membresía (0,1) · Aviso (1,1) | Cada membresía genera como máximo un aviso de vencimiento (RN-58) |
 
 **Especialización de USUARIO.** USUARIO se especializa en CLIENTE y ENTRENADOR de forma **disjunta** (un usuario no puede ser cliente y entrenador a la vez, porque tiene un solo rol, RN-31) y **parcial** (los usuarios con rol Administrador o Recepcionista no se especializan).
 
@@ -226,28 +250,31 @@ Esta regla no se puede expresar solo con la notación de la especialización. Se
 
 Archivo editable: [08_Modelo_Entidad_Relacion.drawio](/docs/assets/diagrams/08_Diagrama_modelo_ER.drawio)
 
+> **Pendiente:** el diagrama todavía no incluye TOKEN_CONTRASENA ni AVISO_VENCIMIENTO, ni los cambios de USUARIO (correo obligatorio y único, sin nombre de usuario, teléfono opcional). Las tablas de esta sección son la versión vigente.
+
 **Notación:** Chen. Rectángulo = entidad; rectángulo con rombo = entidad asociativa; rombo = relación (con su tipo 1:N o N:M); óvalo = atributo; óvalo con texto subrayado = clave primaria; óvalo punteado = atributo derivado; círculo con "d" = especialización disjunta; la línea simple desde USUARIO indica que es parcial. Los valores (mínimo, máximo) junto a cada entidad indican su participación.
 
 # Base de datos: modelo lógico relacional
 
 ## 23. Convenciones y mapeo de tipos de datos
 
-**Nomenclatura física.** Del modelo conceptual (camelCase) al lógico se pasa a **snake_case en minúsculas, sin tildes ni eñes**, con prefijo `id_` en las claves (`idUsuario` → `id_usuario`, `nombreUsuario` → `nombre_usuario`). La conversión es mecánica y 1 a 1, así que se conserva la trazabilidad con la Fase 4. Además:
+**Nomenclatura física.** Del modelo conceptual (camelCase) al lógico se pasa a **snake_case en minúsculas, sin tildes ni eñes**, con prefijo `id_` en las claves (`idUsuario` → `id_usuario`, `fechaVencimiento` → `fecha_vencimiento`). La conversión es mecánica y 1 a 1, así que se conserva la trazabilidad con la Fase 4. Además:
 
 - Las claves foráneas se nombran por el **rol que cumplen**, no por la tabla de origen: `membresia.id_cliente`, `inscripcion.id_cliente`, `programacion.id_entrenador`, `horario_entrenador.id_entrenador`. Así se entiende qué representa cada FK aunque apunte a `cliente.id_usuario` o `entrenador.id_usuario`.
 - Las restricciones llevan nombre explícito: `uq_<tabla>_<columna>`, `chk_<tabla>_<regla>`, `fk_<tabla>_<padre>` e `idx_<tabla>_<columnas>`.
 
-**Motor y configuración.** MySQL **8.0.16 o superior** (RES-03; antes de esa versión los CHECK se aceptan pero no se aplican). Todas las tablas usan `ENGINE=InnoDB` (obligatorio para claves foráneas) y `CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci`: admite tildes y «ñ» y compara sin distinguir mayúsculas ni tildes, por lo que `nombre_usuario` es único sin importar cómo se escriba (RN-51). Se recomienda fijar la zona horaria de la sesión en `America/Bogota`, porque las comparaciones de vencimiento usan `CURDATE()`.
+**Motor y configuración.** MySQL **8.0.16 o superior** (RES-03; antes de esa versión los CHECK se aceptan pero no se aplican). Todas las tablas usan `ENGINE=InnoDB` (obligatorio para claves foráneas) y `CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci`: admite tildes y «ñ» y compara sin distinguir mayúsculas ni tildes, por lo que `correo` es único sin importar mayúsculas (RN-51). Se recomienda fijar la zona horaria de la sesión en `America/Bogota`, porque las comparaciones de vencimiento usan `CURDATE()`.
 
 | Tipo conceptual (Fase 4) | Tipo MySQL | Uso y justificación |
 | --- | --- | --- |
 | Entero identificador | `BIGINT AUTO_INCREMENT` | Todas las PK artificiales (sección 20 de la Fase 4). Mapea 1 a 1 con `Long` en JPA/Hibernate; las FK usan exactamente el mismo tipo, requisito de InnoDB. |
 | Entero (cantidad o conteo) | `INT` | `capacidad_maxima`, `capacidad`, `duracion`, `limite`, `dias_aviso_vencimiento`; los CHECK impiden valores no positivos. |
 | Decimal | `DECIMAL(10,2)` | `precio`: valor monetario exacto, sin error de punto flotante. |
-| Texto corto | `VARCHAR(n)` | `nombre`, `documento`, `telefono`, `correo`, `nombre_usuario`, con la longitud ajustada a cada atributo. |
-| Contraseña | `VARCHAR(255)` | Guarda el hash (bcrypt o Argon2), nunca el texto plano (RNF-01). |
+| Texto corto | `VARCHAR(n)` | `nombre`, `documento`, `telefono`, `correo`, con la longitud ajustada a cada atributo. |
+| Contraseña y tokens | `VARCHAR(255)` | `contrasena` guarda el hash (bcrypt o Argon2), nunca el texto plano (RNF-01). `token_hash` guarda el hash del enlace o del código (RNF-11). |
 | Texto descriptivo | `VARCHAR(255)` | `descripcion` de rol, permiso, beneficio y actividad. |
 | Fecha / Hora | `DATE` / `TIME` | Fechas de membresía e inscripción sin hora; `hora_inicio` y `hora_fin` sin fecha. |
+| Fecha y hora | `DATETIME` | `fecha_expiracion`, `fecha_uso`, `fecha_creacion` y `fecha_envio`: los vencimientos de 15 minutos y 24 horas necesitan la hora, no solo la fecha. |
 | Lista de valores | `ENUM(...)` | Dominio cerrado del modelo conceptual. Los valores van **sin tildes** (`'Miercoles'`, `'Sabado'`, `'Dias'`) para evitar problemas de codificación en scripts y en el mapeo a enumeraciones del backend; la interfaz muestra la etiqueta con tilde. |
 
 **Atributos derivados que no se almacenan.** El cupo disponible de una programación y el conteo de inscripciones por período se calculan en consulta o en una vista (sección 30.2). Guardarlos obligaría a sincronizarlos y crearía inconsistencias. El estado de una membresía **sí se almacena** (sección 24.3).
@@ -256,15 +283,15 @@ Archivo editable: [08_Modelo_Entidad_Relacion.drawio](/docs/assets/diagrams/08_D
 
 ## 24. Normalización: 1FN, 2FN y 3FN
 
-Se verificó cada una de las 17 tablas contra las tres primeras formas normales, en ese orden, partiendo de las 14 entidades de la Fase 4 (sección 18.1) y de sus atributos (sección 19). **Resultado: todas cumplen 3FN.** No fue necesario descomponer ninguna entidad adicional, porque la Fase 4 ya había separado los grupos repetitivos; el trabajo de esta fase fue confirmarlo, resolver las relaciones N:M (sección 26) y fijar qué datos derivables se guardan y cuáles no.
+Se verificó cada una de las 19 tablas contra las tres primeras formas normales, en ese orden, partiendo de las 16 entidades de la Fase 4 (sección 18.1) y de sus atributos (sección 19). **Resultado: todas cumplen 3FN.** No fue necesario descomponer ninguna entidad adicional, porque la Fase 4 ya había separado los grupos repetitivos; el trabajo de esta fase fue confirmarlo, resolver las relaciones N:M (sección 26) y fijar qué datos derivables se guardan y cuáles no.
 
 ### 24.1. Primera forma normal (1FN)
 
-Se cumple en las 17 tablas: cada atributo es atómico (un solo dato por celda), cada tabla tiene una PK que identifica sus filas y no hay grupos repetitivos. Los casos de «varios valores por entidad» ya están en tablas propias: varios horarios de un entrenador en `horario_entrenador`, el historial de membresías de un cliente en `membresia`, sus inscripciones en `inscripcion`, y las actividades y beneficios de cada plan en tablas intermedias (sección 26). El horario se guarda como **un bloque por fila** (día, `hora_inicio`, `hora_fin`) y no como columnas lunes a domingo.
+Se cumple en las 19 tablas: cada atributo es atómico (un solo dato por celda), cada tabla tiene una PK que identifica sus filas y no hay grupos repetitivos. Los casos de «varios valores por entidad» ya están en tablas propias: varios horarios de un entrenador en `horario_entrenador`, el historial de membresías de un cliente en `membresia`, sus inscripciones en `inscripcion`, y las actividades y beneficios de cada plan en tablas intermedias (sección 26). El horario se guarda como **un bloque por fila** (día, `hora_inicio`, `hora_fin`) y no como columnas lunes a domingo.
 
 ### 24.2. Segunda forma normal (2FN)
 
-Se cumple porque ningún atributo no clave depende solo de una parte de la clave primaria. En las 14 tablas con PK de una sola columna la 2FN es trivial: no existe una «subparte» de la clave. En las 3 tablas con PK compuesta se revisó cada atributo contra las dos mitades de la clave:
+Se cumple porque ningún atributo no clave depende solo de una parte de la clave primaria. En las 16 tablas con PK de una sola columna la 2FN es trivial: no existe una «subparte» de la clave. En las 3 tablas con PK compuesta se revisó cada atributo contra las dos mitades de la clave:
 
 - `tipo_membresia_actividad.limite` y `.periodo_limite` dependen del par completo (plan, actividad): el límite es de *ese* plan aplicado a *esa* actividad, no del plan ni de la actividad por separado.
 - `tipo_membresia_beneficio.cantidad` depende igualmente del par (plan, beneficio).
@@ -279,22 +306,21 @@ Ningún atributo no clave depende de otro atributo no clave. Los puntos donde la
 | `membresia.fecha_vencimiento` | De `fecha_inicio` y la duración del plan (RN-09), pero solo en el momento del registro | **Se almacena** | Es una fotografía histórica: si el plan cambia, las membresías ya emitidas conservan su vencimiento. |
 | Estado de la membresía: Activa o Vencida | Sí, de `fecha_vencimiento` y la fecha actual (RN-10, RN-28) | **Se almacena** en `membresia.estado` | RF-10 y RN-10 exigen clasificar las membresías. `estado` es la única fuente de verdad; no existen columnas auxiliares `es_actual` ni `es_activa`. |
 | Estado «Próxima a vencer» | Sí: se calcula con `fecha_vencimiento` y `configuracion.dias_aviso_vencimiento` (RN-10, RN-49) | **No se almacena** | Es una clasificación derivada (sección 18.2). Se obtiene en consulta o en la capa de servicio, no como valor del ENUM. |
-| Estado Reemplazada | No: depende de que se haya registrado otra membresía (RN-38) | **Se almacena** en el mismo `membresia.estado` | Dominio completo almacenado: `Activa`, `Vencida`, `Cancelada` y `Reemplazada`. |
-| Estado Cancelada | No: es una acción explícita del negocio (cancelar una membresía vigente) | **Se almacena** en el mismo `membresia.estado` | Permite distinguir una membresía cancelada de una vencida o reemplazada; no se reclasifica automáticamente por fecha. |
+| Estado Reemplazada | No: depende de que se haya registrado otra membresía (RN-38) | **Se almacena** en el mismo `membresia.estado` | Dominio completo almacenado: `Activa`, `Vencida` y `Reemplazada` (RN-10). |
 | Cupo disponible | Sí: `capacidad_maxima` menos las inscripciones Activa (RN-45) | **No se almacena** | Cambiaría con cada alta o cancelación; el sobrecupo se evita con bloqueo (sección 30.1). |
 
-**Una sola columna de estado.** `membresia.estado` es la única fuente de verdad del estado de una membresía: **no existen columnas auxiliares ni banderas (`es_actual`, `es_activa`) que lo dupliquen**. El dominio almacenado es `Activa`, `Vencida`, `Cancelada` y `Reemplazada`. La clasificación «Próxima a vencer» se calcula en consulta. La unicidad de la membresía vigente se valida con trigger BEFORE INSERT (sección 29.3) o en la capa de servicio.
+**Una sola columna de estado.** `membresia.estado` es la única fuente de verdad del estado de una membresía: **no existen columnas auxiliares ni banderas (`es_actual`, `es_activa`) que lo dupliquen**. El dominio almacenado es `Activa`, `Vencida` y `Reemplazada` (RN-10). La clasificación «Próxima a vencer» se calcula en consulta. La unicidad de la membresía vigente se valida con trigger BEFORE INSERT (sección 29.3) o en la capa de servicio.
 
 ### 24.4. Verificación tabla por tabla
 
-Resumen de la verificación de las 17 tablas. «Otras claves únicas» son las claves candidatas además de la PK (sección 20 de la Fase 4); la columna siguiente lista los atributos que dependen de la clave. En todas las tablas el único determinante de esos atributos es la PK o una de esas claves únicas.
+Resumen de la verificación de las 19 tablas. «Otras claves únicas» son las claves candidatas además de la PK (sección 20 de la Fase 4); la columna siguiente lista los atributos que dependen de la clave. En todas las tablas el único determinante de esos atributos es la PK o una de esas claves únicas.
 
 | Tabla | Clave primaria | Otras claves únicas | Atributos que dependen de la clave | 1FN | 2FN | 3FN |
 | --- | --- | --- | --- | --- | --- | --- |
 | `rol` | `id_rol` | `nombre` | `descripcion` | ✓ | ✓ | ✓ |
 | `permiso` | `id_permiso` | `nombre` | `descripcion` | ✓ | ✓ | ✓ |
 | `rol_permiso` | (`id_rol`, `id_permiso`) | — | ninguno | ✓ | ✓ | ✓ |
-| `usuario` | `id_usuario` | `documento`, `nombre_usuario` | `id_rol`, `contrasena`, `nombre`, `telefono`, `correo`, `estado` | ✓ | ✓ | ✓ |
+| `usuario` | `id_usuario` | `documento`, `correo` | `id_rol`, `contrasena`, `nombre`, `telefono`, `estado` | ✓ | ✓ | ✓ |
 | `cliente` | `id_usuario` | — | ninguno | ✓ | ✓ | ✓ |
 | `entrenador` | `id_usuario` | — | ninguno | ✓ | ✓ | ✓ |
 | `horario_entrenador` | `id_horario_entrenador` | — | `id_entrenador`, `dia_semana`, `hora_inicio`, `hora_fin` | ✓ | ✓ | ✓ |
@@ -308,6 +334,8 @@ Resumen de la verificación de las 17 tablas. «Otras claves únicas» son las c
 | `membresia` | `id_membresia` | — | `id_cliente`, `id_tipo_membresia`, `fecha_inicio`, `fecha_vencimiento`, `estado` | ✓ | ✓ | ✓ |
 | `programacion` | `id_programacion` | — | `id_actividad`, `id_espacio`, `id_entrenador`, `dia_semana`, `hora_inicio`, `hora_fin`, `estado` | ✓ | ✓ | ✓ |
 | `inscripcion` | `id_inscripcion` | — | `id_cliente`, `id_programacion`, `fecha_inscripcion`, `estado` | ✓ | ✓ | ✓ |
+| `token_contrasena` | `id_token` | — | `id_usuario`, `tipo`, `token_hash`, `fecha_expiracion`, `intentos_fallidos`, `fecha_uso`, `fecha_creacion` | ✓ | ✓ | ✓ |
+| `aviso_vencimiento` | `id_aviso` | `id_membresia` | `fecha_envio` | ✓ | ✓ | ✓ |
 
 Como todo determinante es una clave, el modelo tampoco viola la forma normal de Boyce-Codd, así que no hace falta ir más allá de la 3FN. Ninguna tabla tiene columnas auxiliares: cada columna es un dato del negocio o una clave.
 
@@ -318,7 +346,7 @@ Como todo determinante es una clave, el modelo tampoco viola la forma normal de 
 **Estrategia elegida: una tabla por subtipo, cuya PK es a la vez FK al supertipo** («class table inheritance»). Es la que ya insinúa la Fase 4 (sección 19.4), donde CLIENTE y ENTRENADOR solo declaran `idUsuario` como clave primaria y referencia a USUARIO.
 
 ```
-usuario     (id_usuario PK, id_rol FK, nombre_usuario, contrasena, nombre, documento, telefono, correo, estado)
+usuario     (id_usuario PK, id_rol FK, correo, contrasena, nombre, documento, telefono, estado)
 cliente     (id_usuario PK, FK → usuario.id_usuario)
 entrenador  (id_usuario PK, FK → usuario.id_usuario)
 ```
@@ -326,7 +354,7 @@ entrenador  (id_usuario PK, FK → usuario.id_usuario)
 | Alternativa | Por qué se descarta o se elige |
 | --- | --- |
 | Una sola tabla `usuario` con todos los atributos | No aplica: ni CLIENTE ni ENTRENADOR tienen atributos propios, así que no hay columnas que fusionar. Además se perdería la tabla precisa a la que apuntan las FK de `membresia` e `inscripcion` (cliente) y de `programacion` y `horario_entrenador` (entrenador), que es lo que impide asignar una membresía a un administrador o poner a un cliente a dirigir una clase. |
-| Una tabla por subtipo **sin** tabla `usuario` | Rompería la unicidad de `documento` y `nombre_usuario` entre todos los usuarios (RN-02, RN-51) y Administrador y Recepcionista quedarían sin tabla donde existir. |
+| Una tabla por subtipo **sin** tabla `usuario` | Rompería la unicidad de `documento` y `correo` entre todos los usuarios (RN-02, RN-51) y Administrador y Recepcionista quedarían sin tabla donde existir. |
 | **Subtipo con PK = FK (la elegida)** | `usuario` sigue siendo el único punto de unicidad e inicio de sesión, sin columnas nulas por subtipo, y las FK de las demás tablas apuntan con precisión a `cliente` o a `entrenador`. |
 
 **Disyunción y parcialidad** (la restricción de la Fase 4 «disjunta y parcial»):
@@ -343,7 +371,7 @@ entrenador  (id_usuario PK, FK → usuario.id_usuario)
 | `trg_usuario_ai` | AFTER INSERT en `usuario` | Crea la fila del subtipo según el rol: Cliente → `cliente`, Entrenador → `entrenador`; Administrador y Recepcionista no tienen subtipo. |
 | `trg_usuario_au` | AFTER UPDATE en `usuario` | Si cambia `id_rol`, elimina la fila del subtipo anterior y crea la del nuevo. Si el subtipo anterior ya tiene membresías, inscripciones o programaciones, el DELETE falla por las FK RESTRICT y **todo el cambio de rol se revierte**; los bloques de `horario_entrenador` no lo impiden, porque se eliminan en cascada junto con el subtipo. |
 
-Así el servicio solo inserta en `usuario` y el subtipo aparece solo; el cambio de rol de un usuario con historial queda bloqueado por la propia base de datos. El código completo de los cuatro triggers está en `triggers.sql` (referencia validada, sección 33.4).
+Así el servicio solo inserta en `usuario` y el subtipo aparece solo; el cambio de rol de un usuario con historial queda bloqueado por la propia base de datos. El código completo de los cuatro triggers está en `database/schema.sql`.
 
 ---
 
@@ -362,7 +390,7 @@ Las relaciones N:M del modelo conceptual se convierten en tablas intermedias. En
 
 Lo que sí se prohíbe es tener dos inscripciones **activas** del mismo cliente en la misma programación. Se garantiza con el trigger `trg_inscripcion_bi` (BEFORE INSERT), que rechaza una inscripción Activa si ya existe otra Activa del mismo cliente en esa programación; las canceladas no cuentan, así que conviven muchas canceladas y una sola activa (sección 29.3).
 
-**Atributos propios de las relaciones** (confirmados contra la sección 19.14 de la Fase 4):
+**Atributos propios de las relaciones** (confirmados contra la sección 19.16 de la Fase 4):
 
 - `limite` es **NULL cuando el plan no limita** esa actividad (RN-39). Si tiene valor, `periodo_limite` (`Semana`, `Mes` o `Vigencia`) es obligatorio, y viceversa; lo refuerzan dos CHECK.
 - `cantidad` es solo informativa (RN-46): el sistema no controla su consumo, así que es texto libre y no un contador que se descuente.
@@ -375,6 +403,8 @@ Lo que sí se prohíbe es tener dos inscripciones **activas** del mismo cliente 
 ![Modelo entidad-relación](/docs/assets/images/25_modelo_logico_gimnasio.png)
 
 diagrama editable: [09_Diagrama_modelo_logico.drawio](/docs/assets/diagrams/09_modelo_logico_gimnasio.drawio)
+
+> **Pendiente:** el diagrama todavía no incluye las tablas `token_contrasena` y `aviso_vencimiento`, ni los cambios de `usuario` y del estado de `membresia`. La sección 28 es la versión vigente.
 
 **Notación:** cada recuadro es una tabla; su nombre aparece en negrita y, debajo, la entidad o relación de la Fase 4 de la que proviene. En cada columna, **PK** = clave primaria (en negrita) · **FK** = clave foránea · **UQ** = única · **?** = admite NULL. Las notas amarillas bajo `membresia` e `inscripcion` indican los valores de estado y la regla de unicidad que valida un trigger (sección 29.3). Colores: azul = seguridad y usuarios · ocre = catálogos · verde = relaciones y operación. Extremos de las líneas: `┤├` = exactamente uno (lado padre) · `○<` = cero o varios (lado hijo); en las especializaciones, el extremo del subtipo se dibuja `○┤` = cero o uno, porque la especialización es parcial y disjunta (sección 25). Todas las FK son NOT NULL, así que cada fila hija pertenece siempre a un padre. `configuracion` no tiene relaciones: es una tabla de un solo registro.
 
@@ -417,15 +447,14 @@ Restricciones: FK `fk_rol_permiso_rol` ON DELETE CASCADE ON UPDATE CASCADE · FK
 | --- | --- | --- | --- | --- |
 | id_usuario | BIGINT AUTO_INCREMENT | NOT NULL | PK | — |
 | id_rol | BIGINT | NOT NULL | FK → rol.id_rol | Cada usuario tiene exactamente un rol (RN-31) |
-| nombre_usuario | VARCHAR(50) | NULL | UQ | Único (RN-51). NULL hasta crear las credenciales (RF-38) |
-| contrasena | VARCHAR(255) | NULL | — | Hash seguro, nunca texto plano (RNF-01). NULL hasta crear las credenciales |
+| correo | VARCHAR(150) | NOT NULL | UQ | Único; identifica la cuenta para iniciar sesión y recuperar la contraseña (RN-51) |
+| contrasena | VARCHAR(255) | NULL | — | Hash seguro, nunca texto plano (RNF-01). NULL hasta que el usuario la crea con el enlace (RN-56) |
 | nombre | VARCHAR(150) | NOT NULL | — | RN-01, RN-23 |
 | documento | VARCHAR(20) | NOT NULL | UQ | Único entre todos los usuarios (RN-02) |
-| telefono | VARCHAR(20) | NOT NULL | — | También sirve para recuperar la contraseña (RF-27) |
-| correo | VARCHAR(150) | NULL | — | Opcional (RN-01, RN-23) |
+| telefono | VARCHAR(20) | NULL | — | Opcional (RN-01, RN-23) |
 | estado | ENUM('Activo','Inactivo') DEFAULT 'Activo' | NOT NULL | — | Un usuario inactivo no inicia sesión (RN-05, RN-48) |
 
-Restricciones: CHECK `chk_usuario_credenciales`: `(nombre_usuario IS NULL) = (contrasena IS NULL)` · INDEX `idx_usuario_nombre` (nombre) · FK `fk_usuario_rol` ON DELETE RESTRICT ON UPDATE CASCADE
+Restricciones: INDEX `idx_usuario_nombre` (nombre) · FK `fk_usuario_rol` ON DELETE RESTRICT ON UPDATE CASCADE
 
 **`cliente`** — CLIENTE
 
@@ -454,6 +483,23 @@ Restricciones: FK `fk_entrenador_usuario` ON DELETE CASCADE ON UPDATE CASCADE
 | hora_fin | TIME | NOT NULL | — | Posterior a hora_inicio (RN-52) |
 
 Restricciones: CHECK `chk_horario_horas`: `hora_fin > hora_inicio` · INDEX `idx_horario_entrenador_dia` (id_entrenador, dia_semana) · FK `fk_horario_entrenador_entrenador` ON DELETE CASCADE ON UPDATE CASCADE
+
+**`token_contrasena`** — TOKEN_CONTRASENA
+
+| Columna | Tipo MySQL | Nulo | Clave | Observación |
+| --- | --- | --- | --- | --- |
+| id_token | BIGINT AUTO_INCREMENT | NOT NULL | PK | — |
+| id_usuario | BIGINT | NOT NULL | FK → usuario.id_usuario | Usuario al que pertenece |
+| tipo | ENUM('Creacion','Recuperacion') | NOT NULL | — | `Creacion` = enlace para crear la contraseña (RN-56); `Recuperacion` = código de recuperación (RN-53) |
+| token_hash | VARCHAR(255) | NOT NULL | — | Hash del token o del código, nunca el valor en claro (RNF-11) |
+| fecha_expiracion | DATETIME | NOT NULL | — | `Creacion`: 24 horas después de generarlo. `Recuperacion`: 15 minutos |
+| intentos_fallidos | INT DEFAULT 0 | NOT NULL | — | Solo cuenta en `Recuperacion`; máximo 3 (RN-53) |
+| fecha_uso | DATETIME | NULL | — | NULL mientras no se use; con valor, el token ya no es válido |
+| fecha_creacion | DATETIME DEFAULT CURRENT_TIMESTAMP | NOT NULL | — | Momento en que se generó |
+
+Restricciones: CHECK `chk_token_intentos`: `intentos_fallidos BETWEEN 0 AND 3` · INDEX `idx_token_contrasena_hash` (token_hash) · FK `fk_token_contrasena_usuario` ON DELETE CASCADE ON UPDATE CASCADE
+
+**Cómo se usa.** El servicio genera un valor aleatorio, guarda solo su hash y envía el valor al correo del usuario. Un token es válido si su `fecha_uso` es NULL, su `fecha_expiracion` es posterior al momento actual y, en `Recuperacion`, sus `intentos_fallidos` son menos de 3 (consulta 7, sección 30.2). Al usarlo, el servicio guarda la contraseña nueva y registra `fecha_uso`. Cuando el usuario pide un código nuevo, los anteriores del mismo tipo que sigan sin usar se marcan como usados, para que solo valga el último.
 
 ### 28.2. Catálogos
 
@@ -543,9 +589,19 @@ Restricciones: FK `fk_tmb_tipo_membresia` ON DELETE CASCADE ON UPDATE CASCADE ·
 | id_tipo_membresia | BIGINT | NOT NULL | FK → tipo_membresia.id_tipo_membresia | Plan contratado (RES-07) |
 | fecha_inicio | DATE | NOT NULL | — | En una renovación es la fecha actual (RF-11) |
 | fecha_vencimiento | DATE | NOT NULL | — | fecha_inicio + duración según su unidad (RN-09); posterior a fecha_inicio |
-| estado | ENUM('Activa','Vencida','Cancelada','Reemplazada') DEFAULT 'Activa' | NOT NULL | — | Estados de negocio (RF-10, RN-10, RN-38). Activa y Vencida los actualiza el servicio por fecha (sección 30.3). Cancelada y Reemplazada son estados finales. «Próxima a vencer» es clasificación derivada, no se almacena. |
+| estado | ENUM('Activa','Vencida','Reemplazada') DEFAULT 'Activa' | NOT NULL | — | Estados de negocio (RF-10, RN-10, RN-38). Activa y Vencida los actualiza el servicio por fecha (sección 30.3). Reemplazada es un estado final. «Próxima a vencer» es clasificación derivada, no se almacena. |
 
 Restricciones: CHECK `chk_membresia_fechas`: `fecha_vencimiento > fecha_inicio` · INDEX `idx_membresia_estado_vencimiento` (estado, fecha_vencimiento) · FK `fk_membresia_cliente` ON DELETE RESTRICT ON UPDATE CASCADE · FK `fk_membresia_tipo_membresia` ON DELETE RESTRICT ON UPDATE CASCADE
+
+**`aviso_vencimiento`** — AVISO_VENCIMIENTO
+
+| Columna | Tipo MySQL | Nulo | Clave | Observación |
+| --- | --- | --- | --- | --- |
+| id_aviso | BIGINT AUTO_INCREMENT | NOT NULL | PK | — |
+| id_membresia | BIGINT | NOT NULL | UQ · FK → membresia.id_membresia | Una sola fila por membresía: el aviso se envía una vez (RN-58) |
+| fecha_envio | DATETIME DEFAULT CURRENT_TIMESTAMP | NOT NULL | — | Momento en que se envió el correo |
+
+Restricciones: FK `fk_aviso_vencimiento_membresia` ON DELETE RESTRICT ON UPDATE CASCADE
 
 **`programacion`** — PROGRAMACION
 
@@ -582,7 +638,7 @@ Restricciones: INDEX `idx_inscripcion_programacion_estado` (id_programacion, est
 
 Vista consolidada de todo lo que la Persona 3 debe declarar en el DDL, ordenada por tipo de restricción. Es la misma información de la sección 28, reagrupada para revisarla de una vez.
 
-### 29.1. Claves foráneas (17)
+### 29.1. Claves foráneas (19)
 
 | N.º | Tabla hija | Columna FK | Tabla padre | Columna referenciada | Cardinalidad | ON DELETE | ON UPDATE | Nombre de la FK |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -603,12 +659,14 @@ Vista consolidada de todo lo que la Persona 3 debe declarar en el DDL, ordenada 
 | 15 | programacion | id_entrenador | entrenador | id_usuario | N:1 | RESTRICT | CASCADE | fk_programacion_entrenador |
 | 16 | inscripcion | id_cliente | cliente | id_usuario | N:1 | RESTRICT | CASCADE | fk_inscripcion_cliente |
 | 17 | inscripcion | id_programacion | programacion | id_programacion | N:1 | RESTRICT | CASCADE | fk_inscripcion_programacion |
+| 18 | token_contrasena | id_usuario | usuario | id_usuario | N:1 | CASCADE | CASCADE | fk_token_contrasena_usuario |
+| 19 | aviso_vencimiento | id_membresia | membresia | id_membresia | 1:1 | RESTRICT | CASCADE | fk_aviso_vencimiento_membresia |
 
-**Criterio de las acciones referenciales.** `ON DELETE CASCADE` se usa donde la fila hija no tiene sentido sin su padre: los subtipos `cliente` y `entrenador`, las tres tablas intermedias y `horario_entrenador`. `ON DELETE RESTRICT` protege lo histórico y transaccional (`membresia`, `programacion`, `inscripcion`) y el rol de cada usuario: no se puede borrar un cliente con membresías, un plan emitido, una actividad programada ni una programación con inscripciones. Es coherente con la Fase 4, donde usuarios, actividades y beneficios se desactivan mediante `estado`. `ON UPDATE CASCADE` se mantiene uniforme; ninguna PK cambia en operación normal.
+**Criterio de las acciones referenciales.** `ON DELETE CASCADE` se usa donde la fila hija no tiene sentido sin su padre: los subtipos `cliente` y `entrenador`, las tres tablas intermedias, `horario_entrenador` y `token_contrasena`. `ON DELETE RESTRICT` protege lo histórico y transaccional (`membresia`, `programacion`, `inscripcion`, `aviso_vencimiento`) y el rol de cada usuario: no se puede borrar un cliente con membresías, un plan emitido, una actividad programada ni una programación con inscripciones. Es coherente con la Fase 4, donde usuarios, actividades y beneficios se desactivan mediante `estado`. `ON UPDATE CASCADE` se mantiene uniforme; ninguna PK cambia en operación normal.
 
 **Tablas raíz** (sin FK saliente): `rol`, `permiso`, `tipo_membresia`, `beneficio`, `actividad`, `espacio` y `configuracion`.
 
-### 29.2. Claves primarias (17)
+### 29.2. Claves primarias (19)
 
 | Tabla | Clave primaria | Tipo de clave |
 | --- | --- | --- |
@@ -629,16 +687,17 @@ Vista consolidada de todo lo que la Persona 3 debe declarar en el DDL, ordenada 
 | membresia | id_membresia | Simple, autoincremental |
 | programacion | id_programacion | Simple, autoincremental |
 | inscripcion | id_inscripcion | Simple, autoincremental |
+| token_contrasena | id_token | Simple, autoincremental |
+| aviso_vencimiento | id_aviso | Simple, autoincremental |
 
-### 29.3. UNIQUE y CHECK (6 + 12) y unicidad condicional
+### 29.3. UNIQUE y CHECK (7 + 12) y unicidad condicional
 
 | Tabla | Restricción | Definición | Regla que garantiza |
 | --- | --- | --- | --- |
 | rol | UNIQUE `uq_rol_nombre` | (nombre) | Los 4 roles son fijos y no se repiten (RN-31) |
 | permiso | UNIQUE `uq_permiso_nombre` | (nombre) | Un solo permiso por funcionalidad |
-| usuario | UNIQUE `uq_usuario_nombre_usuario` | (nombre_usuario) | Nombre de usuario único (RN-51); admite varios NULL (clientes sin credenciales) |
+| usuario | UNIQUE `uq_usuario_correo` | (correo) | Correo único; identifica la cuenta para iniciar sesión (RN-51) |
 | usuario | UNIQUE `uq_usuario_documento` | (documento) | Documento único entre todos los usuarios (RN-02) |
-| usuario | CHECK `chk_usuario_credenciales` | `(nombre_usuario IS NULL) = (contrasena IS NULL)` | Usuario y contraseña van juntos o ninguno de los dos (RF-01, RF-38) |
 | horario_entrenador | CHECK `chk_horario_horas` | `hora_fin > hora_inicio` | El bloque termina después de empezar (RN-52) |
 | tipo_membresia | UNIQUE `uq_tipo_membresia_nombre` | (nombre) | Nombre de plan único (RN-07) |
 | tipo_membresia | CHECK `chk_tipo_membresia_precio` | `precio >= 0` | Precio no negativo; es informativo (RN-06) |
@@ -652,6 +711,8 @@ Vista consolidada de todo lo que la Persona 3 debe declarar en el DDL, ordenada 
 | tipo_membresia_actividad | CHECK `chk_tma_limite_positivo` | `limite IS NULL OR limite > 0` | Si hay límite, es mayor que cero (RN-39) |
 | membresia | CHECK `chk_membresia_fechas` | `fecha_vencimiento > fecha_inicio` | El vencimiento es posterior al inicio (RN-09) |
 | programacion | CHECK `chk_programacion_horas` | `hora_fin > hora_inicio` | La programación termina después de empezar (RN-52) |
+| token_contrasena | CHECK `chk_token_intentos` | `intentos_fallidos BETWEEN 0 AND 3` | Máximo 3 intentos fallidos por código (RN-53) |
+| aviso_vencimiento | UNIQUE `uq_aviso_vencimiento_membresia` | (id_membresia) | Un solo aviso por membresía (RN-58) |
 
 **Unicidad condicional: se valida con triggers, no con columnas auxiliares.** MySQL no tiene índices únicos con `WHERE`, así que «una sola membresía no reemplazada por cliente» y «una sola inscripción activa por cliente y programación» no se pueden declarar como UNIQUE sin inventar una columna que repita el estado. Para que `estado` siga siendo la única fuente de verdad, ambas reglas se validan con un trigger BEFORE INSERT, además de la transacción del servicio (sección 30.1):
 
@@ -664,12 +725,12 @@ CREATE TRIGGER trg_membresia_bi BEFORE INSERT ON membresia FOR EACH ROW
 BEGIN
   DECLARE v_cliente BIGINT;
   DECLARE v_vigentes INT;
-  IF NEW.estado NOT IN ('Reemplazada', 'Cancelada') THEN
+  IF NEW.estado <> 'Reemplazada' THEN
     -- Se bloquea la fila del cliente (FOR UPDATE): dos altas simultáneas del mismo cliente se atienden una tras otra.
     SELECT id_usuario INTO v_cliente FROM cliente WHERE id_usuario = NEW.id_cliente FOR UPDATE;
-    SELECT COUNT(*) INTO v_vigentes FROM membresia WHERE id_cliente = NEW.id_cliente AND estado NOT IN ('Reemplazada', 'Cancelada');
+    SELECT COUNT(*) INTO v_vigentes FROM membresia WHERE id_cliente = NEW.id_cliente AND estado <> 'Reemplazada';
     IF v_vigentes > 0 THEN
-      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El cliente ya tiene una membresia vigente (no reemplazada ni cancelada) (RN-38)';
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El cliente ya tiene una membresia no reemplazada (RN-38)';
     END IF;
   END IF;
 END$$
@@ -695,7 +756,7 @@ DELIMITER ;
 - **Orden al renovar.** Primero se marca la membresía anterior como `Reemplazada` y después se inserta la nueva, dentro de una misma transacción (patrón A, sección 30.1); si no, el trigger rechaza la inserción.
 - **Alternativa solo en backend.** La misma validación puede hacerse únicamente en el servicio, dentro de una transacción que bloquee la fila del cliente; el trigger es la red de seguridad si se escribe SQL a mano o hay varios servicios.
 
-### 29.4. Índices adicionales (7)
+### 29.4. Índices adicionales (8)
 
 Además de los que crean las PK y los UNIQUE, y de los que InnoDB genera automáticamente para cada FK, se definen estos índices de apoyo a las consultas y validaciones que la aplicación repite con más frecuencia:
 
@@ -708,6 +769,7 @@ Además de los que crean las PK y los UNIQUE, y de los que InnoDB genera automá
 | programacion | `idx_programacion_entrenador_dia` | (id_entrenador, dia_semana, hora_inicio) | Detectar cruces de entrenador (RN-16) |
 | inscripcion | `idx_inscripcion_programacion_estado` | (id_programacion, estado) | Contar cupo ocupado (RN-18, RN-45) y listar inscritos (RF-17) |
 | inscripcion | `idx_inscripcion_cliente_estado_fecha` | (id_cliente, estado, fecha_inscripcion) | Inscripciones propias (RF-19) y conteo de límites por período (RN-40) |
+| token_contrasena | `idx_token_contrasena_hash` | (token_hash) | Encontrar el token cuando el usuario abre el enlace (RF-40) |
 
 ### 29.5. Orden de creación de las tablas
 
@@ -717,11 +779,11 @@ Cada tabla se crea después de las que referencia. Las tablas de un mismo nivel 
 | --- | --- | --- |
 | 1 | rol, permiso, tipo_membresia, beneficio, actividad, espacio, configuracion | — |
 | 2 | rol_permiso, usuario, tipo_membresia_actividad, tipo_membresia_beneficio | actividad, beneficio, permiso, rol, tipo_membresia |
-| 3 | cliente, entrenador | usuario |
+| 3 | cliente, entrenador, token_contrasena | usuario |
 | 4 | horario_entrenador, membresia, programacion | actividad, cliente, entrenador, espacio, tipo_membresia |
-| 5 | inscripcion | cliente, programacion |
+| 5 | inscripcion, aviso_vencimiento | cliente, membresia, programacion |
 
-**Orden del script completo:** (1) las 17 tablas por niveles, (2) los 6 triggers (los 4 de correspondencia de la sección 25 y los 2 de unicidad de la sección 29.3), que necesitan `usuario`, `rol`, `cliente`, `entrenador`, `membresia` e `inscripcion`, y (3) los datos semilla de la sección 31, que van al final para que los triggers ya estén activos.
+**Orden del script completo** (`database/schema.sql`): (1) las 19 tablas por niveles, (2) los 6 triggers (los 4 de correspondencia de la sección 25 y los 2 de unicidad de la sección 29.3), que necesitan `usuario`, `rol`, `cliente`, `entrenador`, `membresia` e `inscripcion`, y (3) los datos semilla de la sección 31, que van al final para que los triggers ya estén activos.
 
 ---
 
@@ -745,6 +807,9 @@ PK, FK, UNIQUE y CHECK cubren la integridad estructural y las reglas que se eval
 | RN-55 — solo catálogos activos | Solo actividades Activa y beneficios Activo se asocian a un plan o se programan | **Capa de servicio**; opcionalmente un trigger BEFORE INSERT |
 | RN-43 — cancelar una programación | `programacion.estado` pasa a `Cancelada` y sus inscripciones Activa pasan a `Cancelada` para que dejen de contar (RN-20, RN-40) | **Una sola transacción** del servicio |
 | RN-05 — usuario inactivo | Un usuario con `estado = 'Inactivo'` no inicia sesión | **Capa de servicio** (autenticación) |
+| RN-56 — usuario sin contraseña | Un usuario con `contrasena` NULL no inicia sesión; crea su contraseña con un token `Creacion` válido | **Capa de servicio** (autenticación), con la consulta 7 |
+| RN-53 — código de recuperación | Un solo uso, 15 minutos y máximo 3 intentos fallidos | **Capa de servicio** con la consulta 7; el CHECK `chk_token_intentos` impide pasar de 3 |
+| RN-58 — un aviso por membresía | El aviso de vencimiento se envía una sola vez, solo a clientes activos | **UNIQUE** `uq_aviso_vencimiento_membresia` más el **proceso diario** con la consulta 8 |
 | RN-36 — el cliente solo ve lo propio | Las consultas del cliente se filtran por su propio `id_usuario` | **Capa de servicio**: los permisos dicen qué función puede usar un rol, no sobre qué filas |
 | RN-10, RN-28 — estado de la membresía | `estado` refleja Activa, Próxima a vencer o Vencida según la fecha | **Capa de servicio**: actualización diaria y en cada cambio relevante (sección 30.3) |
 | Entrenador (1,N) en «tiene» (Fase 4, sección 21) | Todo entrenador tiene al menos un bloque de horario | **Capa de servicio**: registrar al entrenador y su primer bloque en una misma transacción. Una cardinalidad mínima de 1 en el lado padre no se puede declarar con FK ni CHECK |
@@ -754,7 +819,7 @@ PK, FK, UNIQUE y CHECK cubren la integridad estructural y las reglas que se eval
 ```sql
 START TRANSACTION;
 UPDATE membresia SET estado = 'Reemplazada'
- WHERE id_cliente = :cliente AND estado NOT IN ('Reemplazada', 'Cancelada');
+ WHERE id_cliente = :cliente AND estado <> 'Reemplazada';
 INSERT INTO membresia (id_cliente, id_tipo_membresia, fecha_inicio, fecha_vencimiento)
 VALUES (:cliente, :tipo, CURDATE(), :fecha_vencimiento);
 COMMIT;
@@ -779,7 +844,7 @@ En la validación con MySQL 8, dos sesiones simultáneas sobre una programación
 
 ### 30.2. Consultas de referencia
 
-Las consultas de esta sección leen el estado almacenado de las membresías y derivan los datos que la Fase 4 declara como no almacenados. Todas se ejecutaron en MySQL 8 contra datos de prueba (pruebas D1 a D12). Los parámetros `:nombre` los pone el servicio.
+Las consultas de esta sección leen el estado almacenado de las membresías y derivan los datos que la Fase 4 declara como no almacenados. Todas se ejecutaron en MySQL 8 contra datos de prueba (pruebas D1 a D12); las consultas 7 y 8 se agregaron con el servicio de notificaciones y se probaron contra `database/schema.sql`. Los parámetros `:nombre` los pone el servicio.
 
 ```sql
 -- 1. Estado de cada membresía (RN-10): se lee la columna estado
@@ -819,7 +884,7 @@ SELECT COUNT(*) FROM inscripcion i JOIN programacion p USING (id_programacion)
 
 -- 4c. periodo_limite = 'Vigencia' (entre inicio y vencimiento de la membresía)
 SELECT COUNT(*) FROM inscripcion i JOIN programacion p USING (id_programacion)
-  JOIN membresia m ON m.id_cliente = i.id_cliente AND m.estado NOT IN ('Reemplazada', 'Cancelada')
+  JOIN membresia m ON m.id_cliente = i.id_cliente AND m.estado <> 'Reemplazada'
  WHERE i.id_cliente = :cliente AND p.id_actividad = :actividad AND i.estado = 'Activa'
    AND i.fecha_inscripcion BETWEEN m.fecha_inicio AND m.fecha_vencimiento;
 ```
@@ -841,21 +906,53 @@ SELECT COUNT(*) FROM horario_entrenador h
    AND h.hora_inicio <= :hora_inicio AND h.hora_fin >= :hora_fin;
 ```
 
+**Consulta 7 — token de contraseña válido** (RN-53, RN-56). El servicio calcula el hash del valor recibido y lo busca. Para un enlace de creación se busca por `token_hash`; para un código de recuperación, por usuario y tipo, y se compara el hash. Si el código no coincide, se suma 1 a `intentos_fallidos`.
+
+```sql
+-- 7a. Enlace de creación de contraseña
+SELECT t.id_token, t.id_usuario
+  FROM token_contrasena t
+ WHERE t.token_hash = :hash AND t.tipo = 'Creacion'
+   AND t.fecha_uso IS NULL AND t.fecha_expiracion > NOW();
+
+-- 7b. Código de recuperación vigente del usuario
+SELECT t.id_token, t.token_hash, t.intentos_fallidos
+  FROM token_contrasena t
+ WHERE t.id_usuario = :usuario AND t.tipo = 'Recuperacion'
+   AND t.fecha_uso IS NULL AND t.fecha_expiracion > NOW() AND t.intentos_fallidos < 3
+ ORDER BY t.fecha_creacion DESC
+ LIMIT 1;
+```
+
+**Consulta 8 — membresías que deben recibir el aviso de vencimiento** (RF-41, RN-58). La ejecuta el proceso diario después de actualizar los estados (sección 30.3). Por cada fila, el servicio envía el correo e inserta en `aviso_vencimiento`; el UNIQUE impide registrar dos avisos de la misma membresía.
+
+```sql
+SELECT m.id_membresia, u.correo, u.nombre, tm.nombre AS tipo_membresia, m.fecha_vencimiento
+  FROM membresia m
+  JOIN configuracion c ON c.id_configuracion = 1
+  JOIN usuario u ON u.id_usuario = m.id_cliente
+  JOIN tipo_membresia tm ON tm.id_tipo_membresia = m.id_tipo_membresia
+  LEFT JOIN aviso_vencimiento a ON a.id_membresia = m.id_membresia
+ WHERE m.estado = 'Activa' AND u.estado = 'Activo' AND a.id_aviso IS NULL
+   AND m.fecha_vencimiento BETWEEN CURDATE()
+                               AND DATE_ADD(CURDATE(), INTERVAL c.dias_aviso_vencimiento DAY);
+```
+
 Las consultas 2 y 3 pueden publicarse como vistas (`v_membresia_por_vencer`, `v_programacion_cupo`) si la capa de servicio prefiere leerlas como tablas; es una decisión de la Persona 3 y no altera el modelo.
 
 ### 30.3. Actualización de los estados de las membresías
 
-Como `estado` se almacena, alguien debe mantenerlo al día. Esta sentencia reclasifica las membresías **no finales** según la fecha de hoy (RN-10, RN-28); nunca toca las `Reemplazada` ni las `Cancelada`. La clasificación «Próxima a vencer» **no se escribe en el ENUM**: se obtiene en consulta a partir de `fecha_vencimiento` y `configuracion.dias_aviso_vencimiento`.
+Como `estado` se almacena, alguien debe mantenerlo al día. Esta sentencia reclasifica las membresías **no finales** según la fecha de hoy (RN-10, RN-28); nunca toca las `Reemplazada`. La clasificación «Próxima a vencer» **no se escribe en el ENUM**: se obtiene en consulta a partir de `fecha_vencimiento` y `configuracion.dias_aviso_vencimiento`.
 
 ```sql
 UPDATE membresia
    SET estado = CASE
          WHEN fecha_vencimiento < CURDATE() THEN 'Vencida'
          ELSE 'Activa' END
- WHERE estado NOT IN ('Reemplazada', 'Cancelada');
+ WHERE estado <> 'Reemplazada';
 ```
 
-**Cuándo ejecutarla:** una vez al día poco después de medianoche (zona `America/Bogota`), por un proceso programado del servicio o un EVENT de MySQL; y, si se quiere el dato exacto, antes de las consultas de RF-10 y del panel. Entre dos ejecuciones `estado` puede quedar desactualizado hasta un día; por eso la fecha de vencimiento (`fecha_vencimiento`) sigue siendo el dato que manda si hay una discrepancia. El índice `idx_membresia_estado_vencimiento` (sección 29.4) sirve a los listados por estado y a esta actualización.
+**Cuándo ejecutarla:** una vez al día poco después de medianoche (zona `America/Bogota`), por un proceso programado del servicio o un EVENT de MySQL, justo antes de buscar las membresías que deben recibir el aviso (consulta 8); y, si se quiere el dato exacto, antes de las consultas de RF-10 y del panel. Entre dos ejecuciones `estado` puede quedar desactualizado hasta un día; por eso la fecha de vencimiento (`fecha_vencimiento`) sigue siendo el dato que manda si hay una discrepancia. El índice `idx_membresia_estado_vencimiento` (sección 29.4) sirve a los listados por estado y a esta actualización.
 
 **Consulta de «próximas a vencer»** (clasificación derivada, no almacenada):
 
@@ -885,9 +982,9 @@ Son los cuatro roles fijos de RN-31; la tabla `rol` los restringe con un `ENUM`.
 | Entrenador | Consulta sus actividades programadas y horarios |
 | Cliente | Consulta su membresía y gestiona sus inscripciones |
 
-### 31.2. Permisos (35) y asignación inicial por rol
+### 31.2. Permisos (34) y asignación inicial por rol
 
-Hay **un permiso por funcionalidad de negocio**, que cubren los RF-01 a RF-24 y RF-29 a RF-39. Los RF-25 a RF-28 corresponden al acceso al sistema (Fase 4, sección 18.1) y no se otorgan por rol, así que no generan permisos. La asignación de la tabla es la configuración inicial, deducida de los roles que indica cada RF; el administrador puede modificarla (RF-37).
+Hay **un permiso por funcionalidad de negocio**, que cubren los RF-01 a RF-24, RF-29 a RF-37 y RF-39. No generan permisos: RF-25 a RF-28, que corresponden al acceso al sistema (Fase 4, sección 18.1) y no se otorgan por rol; RF-38, que es una demostración del prototipo; RF-40, que se usa desde el enlace del correo, sin sesión iniciada; y RF-41, que lo ejecuta el sistema. La asignación de la tabla es la configuración inicial, deducida de los roles que indica cada RF; el administrador puede modificarla (RF-37).
 
 | N.º | Permiso | Qué habilita | RF | Admin. | Recep. | Entren. | Cliente |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -924,10 +1021,9 @@ Hay **un permiso por funcionalidad de negocio**, que cubren los RF-01 a RF-24 y 
 | 31 | DASHBOARD_CONSULTAR | Consultar el panel de control | RF-24 | ✓ |  |  |  |
 | 32 | CONFIGURACION_AVISO_VENCIMIENTO | Configurar los días de aviso de vencimiento | RF-36 | ✓ |  |  |  |
 | 33 | ROL_PERMISO_ADMINISTRAR | Asignar roles a usuarios y configurar los permisos de cada rol | RF-37 | ✓ |  |  |  |
-| 34 | CREDENCIAL_CREAR | Crear credenciales de acceso de clientes y entrenadores | RF-38 | ✓ | ✓ |  |  |
-| 35 | USUARIO_ADMINISTRATIVO_REGISTRAR | Registrar usuarios Administrador o Recepcionista | RF-39 | ✓ |  |  |  |
+| 34 | USUARIO_ADMINISTRATIVO_REGISTRAR | Registrar usuarios Administrador o Recepcionista | RF-39 | ✓ |  |  |  |
 
-Total de filas en `rol_permiso`: **54** (Administrador 31, Recepcionista 16, Entrenador 1, Cliente 6).
+Total de filas en `rol_permiso`: **52** (Administrador 30, Recepcionista 15, Entrenador 1, Cliente 6).
 
 ### 31.3. Configuración inicial
 
@@ -939,11 +1035,11 @@ El valor 7 es una sugerencia inicial, porque la Fase 4 solo exige un mínimo de 
 
 ### 31.4. Primer administrador
 
-Para poder crear a los demás usuarios (RF-39) el sistema necesita un Administrador inicial, que carga el script de inicialización (RES-11). El trigger `trg_usuario_ai` no crea subtipo para este rol. La contraseña es el **hash** que genera el backend (bcrypt o Argon2), nunca texto plano (RNF-01); el script no debe contenerla en claro.
+Para poder crear a los demás usuarios (RF-39) el sistema necesita un Administrador inicial, que carga el script de inicialización (RES-11). Es la única cuenta que se crea con contraseña: no usa el enlace de RN-56. El trigger `trg_usuario_ai` no crea subtipo para este rol. En `database/schema.sql` esta sentencia va comentada, para completarla con los datos reales. La contraseña es el **hash** que genera el backend (bcrypt o Argon2), nunca texto plano (RNF-01); el script no debe contenerla en claro.
 
 ```sql
-INSERT INTO usuario (id_rol, nombre_usuario, contrasena, nombre, documento, telefono)
-SELECT id_rol, 'admin', '<hash_generado_por_el_backend>', 'Administrador inicial', '<documento>', '<telefono>'
+INSERT INTO usuario (id_rol, correo, contrasena, nombre, documento)
+SELECT id_rol, '<correo_del_administrador>', '<hash_generado_por_el_backend>', 'Administrador inicial', '<documento>'
   FROM rol WHERE nombre = 'Administrador';
 ```
 
@@ -953,9 +1049,12 @@ SELECT id_rol, 'admin', '<hash_generado_por_el_backend>', 'Administrador inicial
 
 | Tema | Decisión | Motivo |
 | --- | --- | --- |
-| Credenciales de acceso | `nombre_usuario` y `contrasena` admiten NULL, y el CHECK `chk_usuario_credenciales` exige que vayan juntos o que no exista ninguno. | La Fase 4 (sección 19.1) los marca obligatorios, pero el cliente se registra primero (RF-01) y sus credenciales se crean después (RF-38). Con NOT NULL habría que inventar una contraseña falsa. |
-| Estado de la membresía | `estado` guarda el catálogo de negocio: `Activa`, `Vencida`, `Cancelada` y `Reemplazada`. Activa/Vencida se actualizan por fecha (sección 30.3); Cancelada y Reemplazada son estados finales. «Próxima a vencer» es clasificación derivada (no se almacena). | RF-10 y RN-10. Un solo campo de estado; se eliminan las columnas artificiales `es_actual` / `es_activa` que generaban duplicidad y confusión. |
-| Estado Cancelada en membresía | Se incluye en el ENUM. | Exigido por observaciones de Fase 2 / instructor. Distingue cancelación explícita de vencimiento. La actualización diaria no la modifica. |
+| Inicio de sesión con correo | Se elimina `nombre_usuario`. `correo` es NOT NULL y UNIQUE; `telefono` admite NULL. | RN-51: el correo es obligatorio, único y es el dato con el que se inicia sesión y se recupera la contraseña. RN-01 y RN-23: el teléfono es opcional. |
+| Contraseña vacía al registrar | `contrasena` admite NULL. | El usuario se registra sin contraseña y la crea con el enlace que recibe por correo (RN-56). Con NOT NULL habría que inventar una contraseña temporal. |
+| Tokens de contraseña | Una sola tabla `token_contrasena` con columna `tipo` para el enlace de creación y el código de recuperación. | Ambos tienen la misma forma: hash, vencimiento, un solo uso. Se guardan en la base de datos para que no se pierdan si un servicio se reinicia (RES-12). |
+| Aviso de vencimiento | Tabla `aviso_vencimiento` con UNIQUE por membresía. | Garantiza en el motor que el aviso se envía una sola vez por membresía (RN-58), aunque el proceso diario se ejecute varias veces. |
+| Estado de la membresía | `estado` guarda el catálogo de negocio: `Activa`, `Vencida` y `Reemplazada`. Activa/Vencida se actualizan por fecha (sección 30.3); Reemplazada es un estado final. «Próxima a vencer» es clasificación derivada (no se almacena). | RF-10 y RN-10. Un solo campo de estado; se eliminan las columnas artificiales `es_actual` / `es_activa` que generaban duplicidad y confusión. |
+| Estado Cancelada en membresía | **Eliminado.** | Ningún requerimiento permite cancelar la membresía de un cliente: RN-10 define solo Activa, Vencida y Reemplazada. Se había incluido por una observación de la Fase 2. |
 | Columnas es_actual / es_activa | **Eliminadas.** | Provocaban duplicidad funcional y mutilaban el ENUM de negocio. La unicidad de membresía vigente se controla con trigger BEFORE INSERT o transacción de servicio. |
 | Plan sin estado | `tipo_membresia` no tiene columna `estado`. | La Fase 4 no la define (sección 19.6) y RN-55 solo habla de estado para actividades y beneficios. Un plan con membresías emitidas no se puede borrar (FK RESTRICT), así que el historial queda protegido. Si más adelante hace falta retirar planes, agregar `estado` es un cambio de una columna que no rompe nada. |
 | Una membresía y una inscripción activas | Se validan con los triggers `trg_membresia_bi` y `trg_inscripcion_bi` (BEFORE INSERT) y con la transacción del servicio (sección 29.3). | MySQL no tiene índices únicos parciales; se descartaron las columnas auxiliares porque duplicaban `estado`. |
@@ -968,21 +1067,47 @@ SELECT id_rol, 'admin', '<hash_generado_por_el_backend>', 'Administrador inicial
 
 ### 32.1. Criterio de salida del modelo lógico relacional
 
-El modelo lógico queda compuesto por **17 tablas en 3FN**, con nomenclatura `snake_case`, motor `InnoDB` y `utf8mb4`. El diagrama relacional (sección 27) incluye todas las PK y FK y está listo para convertirse en código DDL. Para que la Persona 3 no tenga que deducir nada, el documento define además los tipos, la nulidad y los valores por defecto (sección 28), la matriz de claves, restricciones e índices (sección 29), las reglas que se resuelven fuera del esquema (sección 30) y los datos semilla (sección 31).
+El modelo lógico queda compuesto por **19 tablas en 3FN**, con nomenclatura `snake_case`, motor `InnoDB` y `utf8mb4`. El diagrama relacional (sección 27) incluye todas las PK y FK y está listo para convertirse en código DDL. Para que la Persona 3 no tenga que deducir nada, el documento define además los tipos, la nulidad y los valores por defecto (sección 28), la matriz de claves, restricciones e índices (sección 29), las reglas que se resuelven fuera del esquema (sección 30) y los datos semilla (sección 31).
 
-### 32.2 🏋️ Sistema de Gestión de Gimnasio - Base de Datos/Documentacion/Prueba
+## 33. Base de datos compartida entre microservicios
 
-## 📖 Descripción
+El backend se desarrolla con Spring Boot en siete microservicios (RES-13) que comparten **una sola base de datos** `gimnasio`. Así el modelo conserva sus llaves foráneas y sus triggers. Para que cada microservicio siga siendo responsable de su dominio, se aplica esta regla:
 
-Sistema de gestión integral para gimnasios, diseñado para administrar clientes, membresías, entrenadores, actividades, programaciones e inscripciones. La base de datos está normalizada hasta el nivel 3, con restricciones de integridad robustas (CHECK, UNIQUE, FOREIGN KEY) que garantizan la consistencia de los datos y el cumplimiento de las reglas de negocio.
+> **Cada microservicio escribe solo en sus propias tablas.** Puede leer las tablas de otros dominios cuando lo necesite para validar o consultar, pero nunca las modifica. Si necesita cambiar datos de otro dominio, se lo pide al microservicio dueño.
+
+| Microservicio | Tablas propias (escribe) | Lee además |
+| --- | --- | --- |
+| `ms-autenticacion` | `usuario`, `rol`, `permiso`, `rol_permiso`, `token_contrasena` | — |
+| `ms-clientes` | `cliente` (la crea el trigger `trg_usuario_ai`) | `usuario` |
+| `ms-entrenadores` | `entrenador` (la crea el trigger `trg_usuario_ai`), `horario_entrenador` | `usuario`, `programacion` |
+| `ms-membresias` | `tipo_membresia`, `beneficio`, `tipo_membresia_actividad`, `tipo_membresia_beneficio`, `membresia` | `cliente`, `actividad`, `configuracion` |
+| `ms-actividades` | `actividad`, `espacio`, `programacion`, `inscripcion` | `entrenador`, `horario_entrenador`, `usuario`, `membresia`, `tipo_membresia_actividad` |
+| `ms-panel-control` | `configuracion` | `usuario`, `cliente`, `membresia`, `programacion` |
+| `ms-notificaciones` | `aviso_vencimiento` | `usuario`, `membresia`, `tipo_membresia`, `configuracion` |
+
+**Registro de usuarios.** Las filas de `usuario` solo las escribe `ms-autenticacion`. Cuando `ms-clientes` o `ms-entrenadores` registran a alguien, le piden a `ms-autenticacion` que cree el usuario; el trigger `trg_usuario_ai` crea la fila del subtipo, y `ms-autenticacion` genera el token de creación y le pide a `ms-notificaciones` que envíe el enlace.
+
+**Correos.** `ms-notificaciones` envía todos los correos: el enlace de creación de contraseña, el código de recuperación y el aviso de vencimiento. El enlace y el código los genera y valida `ms-autenticacion`, dueño de `token_contrasena`; `ms-notificaciones` solo recibe el valor que debe enviar.
+
+La guía de instalación con Docker, la conexión y las pruebas de integridad están en la sección 34.
+
+---
+
+## 34. Guía de instalación y pruebas
+
+Guía para crear la base de datos con Docker, conectarse y probar sus restricciones. El script es `database/schema.sql`.
+
+### 📖 Descripción
+
+Base de datos MySQL compartida por los siete microservicios Spring Boot del sistema. Administra usuarios, clientes, membresías, entrenadores, actividades, programaciones, inscripciones, tokens de contraseña y avisos de vencimiento. Cada microservicio escribe solo en sus propias tablas (sección 33 del documento de base de datos). La base de datos está normalizada hasta el nivel 3, con restricciones de integridad robustas (CHECK, UNIQUE, FOREIGN KEY) que garantizan la consistencia de los datos y el cumplimiento de las reglas de negocio.
 
 **Tecnologías:** MySQL 8.0.16+ | Docker | InnoDB | UTF-8mb4
 
 ---
 
-## 🏗️ Arquitectura de la Base de Datos
+### 🏗️ Arquitectura de la Base de Datos
 
-### Tablas del sistema (17 en total)
+#### Tablas del sistema (19 en total)
 
 | # | Tabla | Nivel | Descripción |
 |---|-------|-------|-------------|
@@ -994,55 +1119,69 @@ Sistema de gestión integral para gimnasios, diseñado para administrar clientes
 | 6 | `espacio` | 1 | Espacios físicos del gimnasio |
 | 7 | `configuracion` | 1 | Configuración global (singleton) |
 | 8 | `rol_permiso` | 2 | Relación N:M entre roles y permisos |
-| 9 | `usuario` | 2 | Usuarios del sistema (con credenciales opcionales) |
+| 9 | `usuario` | 2 | Usuarios del sistema; inician sesión con el correo y la contraseña queda vacía hasta que la crean |
 | 10 | `tipo_membresia_actividad` | 2 | Actividades incluidas por tipo de membresía |
 | 11 | `tipo_membresia_beneficio` | 2 | Beneficios incluidos por tipo de membresía |
 | 12 | `cliente` | 3 | Subtipo de usuario (Cliente) |
 | 13 | `entrenador` | 3 | Subtipo de usuario (Entrenador) |
-| 14 | `horario_entrenador` | 4 | Horarios semanales de entrenadores |
-| 15 | `membresia` | 4 | Membresías activas de clientes |
-| 16 | `programacion` | 4 | Clases programadas |
-| 17 | `inscripcion` | 5 | Inscripciones de clientes a clases |
+| 14 | `token_contrasena` | 3 | Enlaces de creación de contraseña y códigos de recuperación (solo su hash) |
+| 15 | `horario_entrenador` | 4 | Horarios semanales de entrenadores |
+| 16 | `membresia` | 4 | Membresías de los clientes (Activa, Vencida o Reemplazada) |
+| 17 | `programacion` | 4 | Actividades programadas |
+| 18 | `inscripcion` | 5 | Inscripciones de clientes a actividades programadas |
+| 19 | `aviso_vencimiento` | 5 | Avisos de vencimiento enviados (uno por membresía) |
 
 ---
 
-## 🚀 Instalación y Despliegue
+### 🚀 Instalación y Despliegue
 
-### Requisitos previos
+#### Requisitos previos
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado
 - Puerto **3309** disponible en el host (los puertos 3306, 3307 y 3308 pueden estar ocupados)
 - Cliente MySQL opcional (MySQL Workbench, DBeaver, o CLI)
 
-### Paso 1: Crear el contenedor Docker
+#### Paso 1: Crear el contenedor Docker
 
 ```bash
 docker run -d --name mysql-gimnasio -e MYSQL_ROOT_PASSWORD=Dc_Marvel -e MYSQL_DATABASE=gimnasio -p 3309:3306 -v mysql-gimnasio-data:/var/lib/mysql mysql:8.0
 ```
 
-### Paso 2: Esperar a que MySQL inicie (~15 segundos)
+#### Paso 2: Esperar a que MySQL inicie (~15 segundos)
 
 ```bash
 timeout /t 15
 ```
 
-### Paso 3: Ejecutar el script SQL
+#### Paso 3: Ejecutar el script SQL
+
+Desde la carpeta `database/` del repositorio.
+
+En CMD de Windows:
 
 ```bash
-type gimnasio.sql | docker exec -i mysql-gimnasio mysql -uroot -pDc_Marvel gimnasio
+type schema.sql | docker exec -i mysql-gimnasio mysql -uroot -pDc_Marvel
 ```
 
-### Paso 4: Verificar instalación
+En Git Bash, Linux o macOS:
+
+```bash
+docker exec -i mysql-gimnasio mysql -uroot -pDc_Marvel < schema.sql
+```
+
+El script crea las 19 tablas, los 6 triggers y los datos semilla. El primer administrador va comentado al final del script: complete sus datos y la contraseña cifrada (hash) generada por el backend antes de ejecutarlo.
+
+#### Paso 4: Verificar instalación
 
 ```bash
 docker exec -it mysql-gimnasio mysql -uroot -pDc_Marvel gimnasio -e "SHOW TABLES;"
 ```
 
-Deberías ver **17 tablas** creadas correctamente.
+Deberías ver **19 tablas** creadas correctamente.
 
 ---
 
-## 🔌 Información de Conexión
+### 🔌 Información de Conexión
 
 | Parámetro | Valor |
 |-----------|-------|
@@ -1054,13 +1193,13 @@ Deberías ver **17 tablas** creadas correctamente.
 | **Charset** | `utf8mb4` |
 | **Collation** | `utf8mb4_0900_ai_ci` |
 
-### Conexión desde MySQL CLI
+#### Conexión desde MySQL CLI
 
 ```bash
 mysql -h 127.0.0.1 -P 3309 -uroot -pDc_Marvel gimnasio
 ```
 
-### Conexión desde MySQL Workbench / DBeaver
+#### Conexión desde MySQL Workbench / DBeaver
 
 - Hostname: `127.0.0.1`
 - Port: `3309`
@@ -1070,34 +1209,23 @@ mysql -h 127.0.0.1 -P 3309 -uroot -pDc_Marvel gimnasio
 
 ---
 
-## 📊 Datos de Prueba Incluidos
+### 📊 Datos semilla incluidos
 
-El sistema incluye datos realistas de un gimnasio colombiano para pruebas inmediatas:
+`schema.sql` carga solo los datos mínimos para que el sistema arranque (sección 31 del documento de base de datos):
 
-### Usuarios (10 registros)
-- **1 Administrador:** María Fernanda López
-- **2 Recepcionistas:** Carlos Andrés Ramírez, Laura Sofía Martínez
-- **3 Entrenadores:** Juan David Herrera, Ana Lucía Gómez, Diego Alejandro Torres
-- **4 Clientes:** Roberto Carlos Mendoza, Patricia Isabel Vargas, Fernando José Castillo, Valentina Ríos Jiménez
+- **4 roles:** Administrador, Recepcionista, Entrenador y Cliente.
+- **34 permisos**, uno por funcionalidad de negocio.
+- **52 asignaciones** de permisos a roles (Administrador 30, Recepcionista 15, Entrenador 1, Cliente 6).
+- **Configuración:** 7 días de aviso de vencimiento.
+- **Primer administrador:** comentado; se completa con datos reales.
 
-### Catálogos
-- **4 Roles** con 5 permisos asociados (8 relaciones)
-- **5 Tipos de membresía:** Diaria, Semanal, Mensual, Trimestral, Anual
-- **6 Beneficios:** Toalla, Casillero, Agua, Invitado, Evaluación física, Acceso VIP
-- **6 Actividades:** Spinning, Yoga, Crossfit, Zumba, Pilates, Boxeo
-- **5 Espacios:** Sala Principal, Sala de Yoga, Zona de Crossfit, Piscina Olímpica, Ring de Boxeo
-
-### Operaciones
-- **4 Membresías** activas (una por cliente)
-- **9 Horarios** de entrenadores distribuidos en la semana
-- **8 Programaciones** de clases
-- **10 Inscripciones** de clientes a clases
+Los datos de prueba (usuarios, membresías, actividades, programaciones e inscripciones de ejemplo) no hacen parte de `schema.sql`.
 
 ---
 
-## 🛡️ Restricciones de Integridad Implementadas
+### 🛡️ Restricciones de Integridad Implementadas
 
-### CHECK Constraints
+#### CHECK Constraints
 
 | Restricción | Tabla | Regla de negocio |
 |-------------|-------|------------------|
@@ -1107,14 +1235,14 @@ El sistema incluye datos realistas de un gimnasio colombiano para pruebas inmedi
 | `chk_espacio_capacidad` | `espacio` | Capacidad > 0 |
 | `chk_configuracion_unica` | `configuracion` | Solo existe un registro con id=1 |
 | `chk_configuracion_dias` | `configuracion` | Días de aviso >= 1 |
-| `chk_usuario_credenciales` | `usuario` | nombre_usuario y contrasena deben existir juntos o ambos ser NULL |
 | `chk_horario_horas` | `horario_entrenador` | hora_fin > hora_inicio |
 | `chk_membresia_fechas` | `membresia` | fecha_vencimiento > fecha_inicio |
 | `chk_tma_limite_periodo` | `tipo_membresia_actividad` | limite y periodo_limite deben ir juntos o ambos NULL |
 | `chk_tma_limite_positivo` | `tipo_membresia_actividad` | limite > 0 cuando no es NULL |
 | `chk_programacion_horas` | `programacion` | hora_fin > hora_inicio |
+| `chk_token_intentos` | `token_contrasena` | Máximo 3 intentos fallidos por código |
 
-### UNIQUE Constraints
+#### UNIQUE Constraints
 
 | Restricción | Tabla | Regla de negocio |
 |-------------|-------|------------------|
@@ -1122,10 +1250,11 @@ El sistema incluye datos realistas de un gimnasio colombiano para pruebas inmedi
 | `uq_permiso_nombre` | `permiso` | No puede haber permisos con el mismo nombre |
 | `uq_tipo_membresia_nombre` | `tipo_membresia` | No puede haber tipos de membresía duplicados |
 | `uq_beneficio_nombre` | `beneficio` | No puede haber beneficios duplicados |
-| `uq_usuario_nombre_usuario` | `usuario` | Nombre de usuario único |
+| `uq_usuario_correo` | `usuario` | Correo único; identifica la cuenta para iniciar sesión |
 | `uq_usuario_documento` | `usuario` | Documento de identidad único |
+| `uq_aviso_vencimiento_membresia` | `aviso_vencimiento` | Un solo aviso por membresía |
 
-### FOREIGN KEY Constraints
+#### FOREIGN KEY Constraints
 
 | Restricción | Tabla hija | Tabla padre | Comportamiento DELETE |
 |-------------|------------|-------------|----------------------|
@@ -1140,19 +1269,21 @@ El sistema incluye datos realistas de un gimnasio colombiano para pruebas inmedi
 | `fk_programacion_entrenador` | `programacion` | `entrenador` | RESTRICT |
 | `fk_inscripcion_cliente` | `inscripcion` | `cliente` | RESTRICT |
 | `fk_inscripcion_programacion` | `inscripcion` | `programacion` | RESTRICT |
+| `fk_token_contrasena_usuario` | `token_contrasena` | `usuario` | CASCADE |
+| `fk_aviso_vencimiento_membresia` | `aviso_vencimiento` | `membresia` | RESTRICT |
 
 ---
 
-## 🧪 Pruebas de Validación (QA)
+### 🧪 Pruebas de Validación (QA)
 
-### Pruebas que DEBEN FALLAR (integridad protegida)
+#### Pruebas que DEBEN FALLAR (integridad protegida)
 
 | # | Prueba | Restricción validada |
 |---|--------|---------------------|
 | 1 | Insertar membresía con precio negativo | `chk_tipo_membresia_precio` |
 | 2 | Insertar membresía con duración 0 | `chk_tipo_membresia_duracion` |
 | 3 | Insertar rol 'Administrador' duplicado | `uq_rol_nombre` |
-| 4 | Insertar usuario con nombre_usuario pero sin contraseña | `chk_usuario_credenciales` |
+| 4 | Insertar usuario con un correo ya registrado | `uq_usuario_correo` |
 | 5 | Insertar horario con hora_fin < hora_inicio | `chk_horario_horas` |
 | 6 | Insertar membresía con fechas invertidas | `chk_membresia_fechas` |
 | 7 | Insertar límite sin periodo en tipo_membresia_actividad | `chk_tma_limite_periodo` |
@@ -1162,7 +1293,7 @@ El sistema incluye datos realistas de un gimnasio colombiano para pruebas inmedi
 | 11 | Insertar actividad con capacidad 0 | `chk_actividad_capacidad` |
 | 12 | Insertar espacio con capacidad negativa | `chk_espacio_capacidad` |
 
-### Comandos de prueba rápida
+#### Comandos de prueba rápida
 
 ```sql
 -- Prueba 1: Precio negativo
@@ -1172,25 +1303,25 @@ INSERT INTO tipo_membresia (nombre, precio, duracion, unidad_duracion) VALUES ('
 INSERT INTO rol (nombre) VALUES ('Administrador');
 
 -- Prueba 8: FK inválida
-INSERT INTO usuario (id_rol, nombre, documento, telefono) VALUES (999, 'Fantasma', '8888888888', '3008888888');
+INSERT INTO usuario (id_rol, correo, nombre, documento) VALUES (999, 'fantasma@correo.com', 'Fantasma', '8888888888');
 ```
 
 Todas deben retornar `ERROR`. Si alguna retorna `Query OK`, hay un problema de integridad.
 
 ---
 
-## 🐛 Historial de Problemas y Soluciones
+### 🐛 Historial de Problemas y Soluciones
 
-### Problema 1: Puerto 3306 ocupado
+#### Problema 1: Puerto 3306 ocupado
 **Síntoma:** El contenedor no podía iniciar porque los puertos 3306, 3307 y 3308 estaban en uso.
 **Solución:** Mapear el puerto interno 3306 al puerto 3309 del host: `-p 3309:3306`.
 
-### Problema 2: Archivo SQL no encontrado en CMD
-**Síntoma:** `El sistema no puede encontrar el archivo especificado` al ejecutar `docker exec ... < gimnasio.sql`.
+#### Problema 2: Archivo SQL no encontrado en CMD
+**Síntoma:** `El sistema no puede encontrar el archivo especificado` al ejecutar `docker exec ... < schema.sql`.
 **Causa:** El operador `<` no funciona correctamente en CMD de Windows.
-**Solución:** Usar `type gimnasio.sql | docker exec -i ...` en lugar de redirección con `<`.
+**Solución:** Usar `type schema.sql | docker exec -i ...` en lugar de redirección con `<`.
 
-### Problema 3: Contraseña no actualizada al recrear contenedor
+#### Problema 3: Contraseña no actualizada al recrear contenedor
 **Síntoma:** `ERROR 1045 (28000): Access denied for user 'root'@'localhost'` después de cambiar la contraseña de `4Fantasticos_` a `Dc_Marvel`.
 **Causa:** El volumen `mysql-gimnasio-data` conservaba los datos de la instancia anterior. MySQL solo aplica `MYSQL_ROOT_PASSWORD` cuando el volumen está vacío.
 **Solución:**
@@ -1201,7 +1332,7 @@ docker volume rm mysql-gimnasio-data
 ```
 Luego recrear el contenedor.
 
-### Problema 4: Columna generada `es_actual` y `es_activa` no relevantes
+#### Problema 4: Columna generada `es_actual` y `es_activa` no relevantes
 **Síntoma:** Las columnas calculadas `es_actual` y `es_activa` no aportaban valor al modelo de negocio, ya que cada compra de membresía es independiente y el tipo ya define la duración.
 **Solución:** Eliminar las columnas y sus restricciones UNIQUE asociadas:
 ```sql
@@ -1213,7 +1344,7 @@ ALTER TABLE inscripcion DROP INDEX uq_inscripcion_una_activa, DROP COLUMN es_act
 ALTER TABLE membresia ADD INDEX idx_membresia_cliente (id_cliente);
 ```
 
-### Problema 5: Error de Foreign Key al insertar inscripciones
+#### Problema 5: Error de Foreign Key al insertar inscripciones
 **Síntoma:** `ERROR 1452: Cannot add or update a child row: a foreign key constraint fails` al insertar inscripciones con `id_cliente = 7, 8, 9, 10`.
 **Causa:** Los IDs de los clientes no coincidían con los IDs reales generados por AUTO_INCREMENT.
 **Solución:** Verificar los IDs reales con:
@@ -1222,7 +1353,8 @@ SELECT c.id_usuario AS id_cliente, u.nombre FROM cliente c JOIN usuario u ON c.i
 ```
 Y usar los IDs correctos en los INSERT.
 
-### Problema 6: Tabla `cliente` vacía a pesar de tener usuarios con rol=4
+#### Problema 6: Tabla `cliente` vacía a pesar de tener usuarios con rol=4
+**Nota:** desde que `schema.sql` incluye el trigger `trg_usuario_ai`, la fila de `cliente` o `entrenador` se crea sola al insertar el usuario.
 **Síntoma:** 10 usuarios existentes pero 0 clientes registrados en la tabla `cliente`.
 **Causa:** Los INSERT de la Fase 2.6 no se ejecutaron correctamente.
 **Solución:** Insertar automáticamente todos los usuarios con rol Cliente:
@@ -1233,45 +1365,45 @@ INSERT INTO entrenador (id_usuario) SELECT id_usuario FROM usuario WHERE id_rol 
 
 ---
 
-## 🔄 Comandos Útiles de Administración
+### 🔄 Comandos Útiles de Administración
 
-### Ver logs del contenedor
+#### Ver logs del contenedor
 ```bash
 docker logs -f mysql-gimnasio
 ```
 
-### Detener el contenedor
+#### Detener el contenedor
 ```bash
 docker stop mysql-gimnasio
 ```
 
-### Iniciar el contenedor detenido
+#### Iniciar el contenedor detenido
 ```bash
 docker start mysql-gimnasio
 ```
 
-### Eliminar contenedor y volumen (reset completo)
+#### Eliminar contenedor y volumen (reset completo)
 ```bash
 docker stop mysql-gimnasio
 docker rm mysql-gimnasio
 docker volume rm mysql-gimnasio-data
 ```
 
-### Verificar estado del contenedor
+#### Verificar estado del contenedor
 ```bash
 docker ps
 ```
 
-### Entrar a la consola MySQL
+#### Entrar a la consola MySQL
 ```bash
 docker exec -it mysql-gimnasio mysql -uroot -pDc_Marvel gimnasio
 ```
 
 ---
 
-## 📈 Consultas de Verificación Rápida
+### 📈 Consultas de Verificación Rápida
 
-### Conteo de registros por tabla
+#### Conteo de registros por tabla
 ```sql
 SELECT 'ROLES' AS seccion, COUNT(*) AS total FROM rol
 UNION ALL SELECT 'PERMISOS', COUNT(*) FROM permiso
@@ -1285,10 +1417,12 @@ UNION ALL SELECT 'ENTRENADORES', COUNT(*) FROM entrenador
 UNION ALL SELECT 'MEMBRESIAS', COUNT(*) FROM membresia
 UNION ALL SELECT 'HORARIOS', COUNT(*) FROM horario_entrenador
 UNION ALL SELECT 'PROGRAMACIONES', COUNT(*) FROM programacion
-UNION ALL SELECT 'INSCRIPCIONES', COUNT(*) FROM inscripcion;
+UNION ALL SELECT 'INSCRIPCIONES', COUNT(*) FROM inscripcion
+UNION ALL SELECT 'TOKENS', COUNT(*) FROM token_contrasena
+UNION ALL SELECT 'AVISOS', COUNT(*) FROM aviso_vencimiento;
 ```
 
-### Clientes con sus membresías y actividades
+#### Clientes con sus membresías y actividades
 ```sql
 SELECT u.nombre AS Cliente, tm.nombre AS Membresia, 
        m.fecha_vencimiento AS Vence, a.nombre_actividad AS Actividad, 
@@ -1307,15 +1441,13 @@ ORDER BY u.nombre, p.dia_semana;
 
 ---
 
-## ✅ Criterio de Salida (Handoff)
+### ✅ Criterio de Salida (Handoff)
 
 - [x] Base de datos creada y funcional en MySQL 8.0
-- [x] 17 tablas normalizadas con restricciones de integridad
-- [x] Datos de prueba coherentes insertados (usuarios, membresías, clases, inscripciones)
+- [x] 19 tablas normalizadas con restricciones de integridad
+- [x] 6 triggers (correspondencia rol ↔ subtipo y unicidad condicional)
+- [x] Datos semilla: roles, permisos, asignaciones y configuración
 - [x] 12 pruebas de restricciones validadas (todas fallan correctamente)
 - [x] Documentación completa de instalación, conexión y troubleshooting
 - [x] Contenedor Docker listo para despliegue
 - [x] Script SQL versionado en GitHub
-
----
-
