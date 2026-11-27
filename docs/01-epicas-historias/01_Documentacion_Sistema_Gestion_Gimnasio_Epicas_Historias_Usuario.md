@@ -26,6 +26,7 @@ Desarrollar un Sistema de Gestión de Gimnasio que permita administrar de manera
 - Permitir la inscripción de clientes a las actividades incluidas en su membresía.
 - Generar reportes sobre la información del gimnasio.
 - Controlar el acceso a las funcionalidades según el rol y los permisos asignados.
+- Notificar por correo electrónico a los usuarios para crear su contraseña y a los clientes sobre el vencimiento de su membresía.
 
 # 3. Usuarios del sistema
 
@@ -33,10 +34,10 @@ El sistema tendrá principalmente cuatro tipos de usuarios:
 
 | **Usuario** | **Función** |
 | --- | --- |
-| **Administrador** | Es el usuario encargado de administrar y supervisar la información general del gimnasio y de parametrizar el sistema según su modelo de negocio. Tiene todas las capacidades operativas del Recepcionista y, además, las funciones exclusivas de administración.<br><br>Podrá:<br>• Registrar y consultar clientes; editar y desactivar clientes.<br>• Parametrizar tipos de membresía, sus actividades incluidas y sus beneficios.<br>• Administrar membresías: consultar, asignar y renovar.<br>• Gestionar actividades, espacios y la programación de actividades.<br>• Gestionar entrenadores, editar y cambiar su estado, y administrar sus horarios.<br>• Consultar el dashboard y configurar los días de aviso de vencimiento.<br>• Registrar usuarios de los cuatro roles con sus datos y credenciales en un único flujo; la primera cuenta Administrador se crea mediante configuración inicial controlada.<br>• Administrar roles y configurar los permisos de cada rol. |
-| **Recepcionista** | Es el usuario encargado de realizar las actividades operativas y de atención del gimnasio mediante el sistema.<br><br>Podrá:<br>• Registrar, consultar y editar clientes.<br>• Consultar el catálogo, asignar y renovar membresías.<br>• Consultar actividades programadas, sus inscritos y entrenadores.<br>• Registrar y consultar entrenadores.<br>• Definir el horario fijo de los entrenadores.<br>• Registrar clientes y entrenadores con sus datos y credenciales en un único flujo.<br>No podrá acceder a las funciones exclusivas de administración. |
+| **Administrador** | Es el usuario encargado de administrar y supervisar la información general del gimnasio y de parametrizar el sistema según su modelo de negocio. Tiene todas las capacidades operativas del Recepcionista y, además, las funciones exclusivas de administración.<br><br>Podrá:<br>• Registrar y consultar clientes; editar y desactivar clientes.<br>• Parametrizar tipos de membresía, sus actividades incluidas y sus beneficios.<br>• Administrar membresías: consultar, asignar y renovar.<br>• Gestionar actividades, espacios y la programación de actividades.<br>• Gestionar entrenadores, editar y cambiar su estado, y administrar sus horarios.<br>• Consultar el dashboard y configurar los días de aviso de vencimiento.<br>• Registrar usuarios de los cuatro roles; cada usuario crea su contraseña mediante el enlace que recibe por correo. La primera cuenta Administrador se crea mediante configuración inicial controlada.<br>• Administrar roles y configurar los permisos de cada rol. |
+| **Recepcionista** | Es el usuario encargado de realizar las actividades operativas y de atención del gimnasio mediante el sistema.<br><br>Podrá:<br>• Registrar, consultar y editar clientes.<br>• Consultar el catálogo, asignar y renovar membresías.<br>• Consultar actividades programadas, sus inscritos y entrenadores.<br>• Registrar y consultar entrenadores.<br>• Definir el horario fijo de los entrenadores.<br>• Registrar clientes y entrenadores; cada uno crea su contraseña mediante el enlace que recibe por correo.<br>No podrá acceder a las funciones exclusivas de administración. |
 | **Entrenador** | Es el usuario encargado de dirigir las actividades programadas que le sean asignadas.<br><br>Podrá:<br>• Iniciar sesión.<br>• Consultar las actividades que tiene asignadas.<br>• Consultar sus horarios.<br>• Consultar la información de las actividades correspondientes. |
-| **Cliente** | Es el usuario que utiliza los servicios del gimnasio y que tendrá acceso al sistema mediante una cuenta personal.<br><br>Podrá:<br>• Iniciar sesión.<br>• Consultar su información personal.<br>• Consultar su membresía, las actividades y beneficios que incluye y sus límites.<br>• Consultar el estado y vencimiento de su membresía.<br>• Consultar las actividades programadas disponibles.<br>• Inscribirse en actividades incluidas en su membresía.<br>• Cancelar sus inscripciones.<br>• Consultar sus actividades inscritas. |
+| **Cliente** | Es el usuario que utiliza los servicios del gimnasio y que tendrá acceso al sistema mediante una cuenta personal.<br><br>Podrá:<br>• Iniciar sesión.<br>• Consultar su información personal.<br>• Consultar su membresía, las actividades y beneficios que incluye y sus límites.<br>• Consultar el estado y vencimiento de su membresía.<br>• Consultar las actividades programadas disponibles.<br>• Inscribirse en actividades incluidas en su membresía.<br>• Cancelar sus inscripciones.<br>• Consultar sus actividades inscritas.<br>• Recibir por correo el aviso de vencimiento de su membresía. |
 
 # 4. Épicas
 
@@ -123,6 +124,7 @@ El sistema contará con:
 - Cierre de sesión.
 - Recuperación de contraseña exclusivamente mediante el correo electrónico registrado.
 - Creación de cuentas de usuario.
+- Creación de la contraseña por parte del propio usuario, mediante un enlace enviado a su correo.
 - Administración de roles.
 - Configuración de permisos por rol.
 
@@ -133,7 +135,17 @@ Los roles contemplados serán:
 - Entrenador.
 - Cliente.
 
-## 4.7. User Story Map
+## 4.7. Notificaciones
+
+El sistema enviará correos electrónicos a los usuarios en los momentos clave de su relación con el gimnasio.
+
+El sistema permitirá:
+
+- Enviar el enlace para crear la contraseña al registrar un usuario.
+- Enviar el código de recuperación de contraseña.
+- Avisar al cliente cuando su membresía esté próxima a vencer, según los días de aviso configurados.
+
+## 4.8. User Story Map
 
 ![User Story Map](/docs/assets/images/user-story-map.png)
 
@@ -182,7 +194,7 @@ Los criterios de aceptación se expresan mediante escenarios que utilizan la est
 
 ### 6.1.1. HU-01 Registrar cliente
 
-Como recepcionista o administrador, quiero registrar un cliente con sus datos personales y credenciales de acceso en un único flujo, para que pueda utilizar los servicios del gimnasio y acceder al sistema.
+Como recepcionista o administrador, quiero registrar un cliente con sus datos personales, para que reciba en su correo el enlace para crear su contraseña y pueda utilizar los servicios del gimnasio y acceder al sistema.
 
 **Dependencias:** Ninguna.
 
@@ -190,8 +202,8 @@ Como recepcionista o administrador, quiero registrar un cliente con sus datos pe
 
 | **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
 | --- | --- | --- | --- |
-| **Principal (éxito)** | un administrador o recepcionista autorizado está en el formulario de registro | ingresa nombre, documento, correo electrónico obligatorio y único, teléfono opcional, contraseña y confirmación de contraseña | el sistema registra la ficha del cliente y sus credenciales conjuntamente, y permite que inicie sesión con su correo electrónico y contraseña |
-| **Alternativo (más relevante)** | el documento o correo ya está registrado, el correo está vacío o tiene un formato inválido, o las contraseñas no coinciden | intenta guardar el registro | el sistema no guarda la información y muestra el mensaje de validación correspondiente |
+| **Principal (éxito)** | un administrador o recepcionista autorizado está en el formulario de registro | ingresa nombre, documento, correo electrónico obligatorio y único y teléfono opcional | el sistema registra la ficha del cliente y envía al correo registrado el enlace para crear la contraseña (HU-39) |
+| **Alternativo (más relevante)** | el documento o correo ya está registrado, o el correo está vacío o tiene un formato inválido | intenta guardar el registro | el sistema no guarda la información y muestra el mensaje de validación correspondiente |
 
 **Prioridad:**
 
@@ -218,7 +230,7 @@ Como administrador o recepcionista, quiero consultar los clientes registrados, p
 | --- | --- | --- | --- | --- |
 | M | Alto | Bajo | Quick win | 2 |
 
-### 6.1.3. HU-03 Buscar clientes
+### 6.1.3. HU-03 Buscar cliente
 
 Como administrador o recepcionista, quiero buscar clientes por sus datos, para encontrar rápidamente un registro específico.
 
@@ -237,7 +249,7 @@ Como administrador o recepcionista, quiero buscar clientes por sus datos, para e
 | --- | --- | --- | --- | --- |
 | M | Medio | Bajo | Quick win | 2 |
 
-### 6.1.4. HU-04 Editar cliente
+### 6.1.4. HU-04 Editar información del cliente
 
 Como administrador o recepcionista, quiero editar la información de un cliente, para mantener sus datos actualizados.
 
@@ -275,9 +287,30 @@ Como administrador, quiero desactivar un cliente, para impedir que continúe uti
 | --- | --- | --- | --- | --- |
 | S | Medio | Bajo | Quick win | 2 |
 
+### 6.1.6. HU-06 Consultar membresía del cliente
+
+Como cliente, quiero consultar mi membresía, para conocer las actividades y beneficios que incluye, sus límites, su estado y su fecha de vencimiento.
+
+**Dependencias:** HU-01, HU-09, HU-29.
+
+**Criterios de aceptación:**
+
+| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
+| --- | --- | --- | --- |
+| **Principal (éxito)** | el cliente tiene una membresía asignada | consulta su membresía | el sistema muestra el tipo de membresía, las actividades incluidas con sus límites, los beneficios, su estado y la fecha de vencimiento |
+| **Alternativo (más relevante)** | el cliente no tiene una membresía asignada | consulta su membresía | el sistema informa que no tiene una membresía asignada |
+
+**Nota:** El administrador y el recepcionista también pueden consultar la membresía de cualquier cliente (RF-06).
+
+**Prioridad:**
+
+| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
+| --- | --- | --- | --- | --- |
+| M | Alto | Bajo | Quick win | 2 |
+
 ## 6.2. Gestión de membresías
 
-### 6.2.1. HU-06 Crear tipos de membresía
+### 6.2.1. HU-07 Crear tipo de membresía
 
 Como administrador, quiero crear tipos de membresía, para ofrecer diferentes planes de servicio a los clientes.
 
@@ -296,49 +329,30 @@ Como administrador, quiero crear tipos de membresía, para ofrecer diferentes pl
 | --- | --- | --- | --- | --- |
 | M | Alto | Medio | Proyecto mayor | 5 |
 
-### 6.2.2. HU-07 Gestionar beneficios**
+### 6.2.2. HU-08 Consultar membresías
 
-Como administrador, quiero gestionar el catálogo de beneficios, para definir los beneficios informativos que puede incluir cada tipo de membresía.
+Como administrador o recepcionista, quiero consultar el catálogo de tipos de membresía, para conocer el precio, la duración, las actividades y los beneficios de cada plan.
 
-**Dependencias:** HU-06.
-
-**Criterios de aceptación:**
-
-| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
-| --- | --- | --- | --- |
-| **Principal (éxito)** | el administrador está en el catálogo de beneficios | registra o edita un beneficio | el sistema guarda la información del beneficio |
-| **Alternativo (más relevante)** | el beneficio tiene información obligatoria incompleta | intenta guardarlo | el sistema muestra el error correspondiente |
-
-**Prioridad:**
-
-| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
-| --- | --- | --- | --- | --- |
-| S | Medio | Bajo | Quick win | 2 |
-
-### 6.2.3. HU-08 Configurar actividades y beneficios de membresía
-
-Como administrador, quiero definir las actividades, sus límites de inscripción y los beneficios incluidos en cada tipo de membresía, para configurar los servicios ofrecidos por cada plan.
-
-**Dependencias:** HU-06, HU-07.
+**Dependencias:** HU-07, HU-29.
 
 **Criterios de aceptación:**
 
 | **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
 | --- | --- | --- | --- |
-| **Principal (éxito)** | existe un tipo de membresía | el administrador selecciona actividades, límites, períodos y beneficios | el sistema guarda la configuración del plan |
-| **Alternativo (más relevante)** | la configuración contiene datos inválidos | intenta guardar | el sistema muestra los errores correspondientes y conserva la configuración anterior |
+| **Principal (éxito)** | existen tipos de membresía registrados | el usuario autorizado ingresa al catálogo de membresías | el sistema muestra cada tipo con su precio, duración, actividades incluidas con sus límites y beneficios |
+| **Alternativo (más relevante)** | no existen tipos de membresía registrados | el usuario ingresa al catálogo | el sistema informa que no hay tipos de membresía registrados |
 
 **Prioridad:**
 
 | **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
 | --- | --- | --- | --- | --- |
-| M | Alto | Alto | Proyecto mayor | 8 |
+| M | Alto | Bajo | Quick win | 2 |
 
-### 6.2.4. HU-09 Asignar membresía
+### 6.2.3. HU-09 Asignar membresía a cliente
 
 Como administrador o recepcionista, quiero asignar una membresía a un cliente, para habilitar los servicios incluidos en el plan seleccionado.
 
-**Dependencias:** HU-01, HU-06, HU-08.
+**Dependencias:** HU-01, HU-07, HU-29.
 
 **Criterios de aceptación:**
 
@@ -354,7 +368,7 @@ Como administrador o recepcionista, quiero asignar una membresía a un cliente, 
 | --- | --- | --- | --- | --- |
 | M | Alto | Medio | Proyecto mayor | 5 |
 
-### 6.2.5. HU-10 Consultar membresías
+### 6.2.4. HU-10 Consultar estado de membresías
 
 Como administrador o recepcionista, quiero consultar las membresías de los clientes, para conocer su estado y vigencia.
 
@@ -373,7 +387,7 @@ Como administrador o recepcionista, quiero consultar las membresías de los clie
 | --- | --- | --- | --- | --- |
 | M | Alto | Bajo | Quick win | 2 |
 
-### 6.2.6. HU-11 Renovar membresía
+### 6.2.5. HU-11 Renovar membresía
 
 Como administrador o recepcionista, quiero renovar una membresía, para mantener disponible el servicio para el cliente.
 
@@ -392,9 +406,180 @@ Como administrador o recepcionista, quiero renovar una membresía, para mantener
 | --- | --- | --- | --- | --- |
 | M | Alto | Medio | Proyecto mayor | 5 |
 
+### 6.2.6. HU-23 Consultar membresías próximas a vencer
+
+Como administrador o recepcionista, quiero consultar las membresías próximas a vencer, para contactar a tiempo a los clientes que deben renovar.
+
+**Dependencias:** HU-09, HU-35.
+
+**Criterios de aceptación:**
+
+| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
+| --- | --- | --- | --- |
+| **Principal (éxito)** | existen membresías activas cuya fecha de vencimiento está dentro de los días de aviso configurados | el usuario autorizado consulta las membresías próximas a vencer | el sistema muestra el cliente asociado y la fecha de vencimiento de cada una |
+| **Alternativo (más relevante)** | no hay membresías dentro de los días de aviso configurados | el usuario realiza la consulta | el sistema informa que no hay membresías en esa clasificación |
+
+**Prioridad:**
+
+| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
+| --- | --- | --- | --- | --- |
+| S | Alto | Bajo | Quick win | 2 |
+
+### 6.2.7. HU-28 Gestionar beneficios
+
+Como administrador, quiero gestionar el catálogo de beneficios, para definir los beneficios informativos que puede incluir cada tipo de membresía.
+
+**Dependencias:** HU-07.
+
+**Criterios de aceptación:**
+
+| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
+| --- | --- | --- | --- |
+| **Principal (éxito)** | el administrador está en el catálogo de beneficios | registra o edita un beneficio | el sistema guarda la información del beneficio |
+| **Alternativo (más relevante)** | el beneficio tiene información obligatoria incompleta | intenta guardarlo | el sistema muestra el error correspondiente |
+
+**Prioridad:**
+
+| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
+| --- | --- | --- | --- | --- |
+| S | Medio | Bajo | Quick win | 2 |
+
+### 6.2.8. HU-29 Configurar actividades y beneficios de un tipo de membresía
+
+Como administrador, quiero definir las actividades, sus límites de inscripción y los beneficios incluidos en cada tipo de membresía, para configurar los servicios ofrecidos por cada plan.
+
+**Dependencias:** HU-07, HU-28.
+
+**Criterios de aceptación:**
+
+| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
+| --- | --- | --- | --- |
+| **Principal (éxito)** | existe un tipo de membresía | el administrador selecciona actividades, límites, períodos y beneficios | el sistema guarda la configuración del plan |
+| **Alternativo (más relevante)** | la configuración contiene datos inválidos | intenta guardar | el sistema muestra los errores correspondientes y conserva la configuración anterior |
+
+**Prioridad:**
+
+| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
+| --- | --- | --- | --- | --- |
+| M | Alto | Alto | Proyecto mayor | 8 |
+
 ## 6.3. Gestión de actividades
 
-### 6.3.1. HU-12 Gestionar catálogo de actividades
+### 6.3.1. HU-12 Programar actividad
+
+Como administrador, quiero programar actividades indicando día, horario, espacio y entrenador, para organizar las sesiones que ofrece el gimnasio.
+
+**Dependencias:** HU-30, HU-31, HU-18.
+
+**Criterios de aceptación:**
+
+| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
+| --- | --- | --- | --- |
+| **Principal (éxito)** | existe una actividad, un espacio y un entrenador disponibles | el administrador define día y horario y confirma la programación | el sistema registra la actividad programada |
+| **Alternativo (más relevante)** | el espacio o el entrenador ya tiene una programación incompatible | intenta guardar la programación | el sistema informa el conflicto y no registra la programación |
+
+**Prioridad:**
+
+| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
+| --- | --- | --- | --- | --- |
+| M | Alto | Alto | Proyecto mayor | 8 |
+
+### 6.3.2. HU-13 Cambiar el entrenador de una actividad programada
+
+Como administrador, quiero cambiar el entrenador asignado a una actividad programada, para mantener la continuidad de las sesiones cuando sea necesario.
+
+**Dependencias:** HU-12, HU-18.
+
+**Criterios de aceptación:**
+
+| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
+| --- | --- | --- | --- |
+| **Principal (éxito)** | existe una actividad programada | el administrador selecciona otro entrenador disponible y confirma el cambio | el sistema actualiza la asignación |
+| **Alternativo (más relevante)** | el entrenador seleccionado tiene un horario incompatible | intenta confirmar el cambio | el sistema informa el conflicto y conserva el entrenador anterior |
+
+**Prioridad:**
+
+| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
+| --- | --- | --- | --- | --- |
+| S | Medio | Medio | Proyecto mayor | 5 |
+
+### 6.3.3. HU-14 Consultar actividades programadas disponibles
+
+Como cliente, quiero consultar las actividades programadas disponibles, para conocer las sesiones a las que puedo inscribirme según mi membresía.
+
+**Dependencias:** HU-29, HU-12.
+
+**Criterios de aceptación:**
+
+| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
+| --- | --- | --- | --- |
+| **Principal (éxito)** | existen actividades programadas | el cliente consulta las actividades disponibles | el sistema muestra las actividades compatibles con su membresía y con cupos disponibles |
+| **Alternativo (más relevante)** | no hay actividades compatibles o disponibles | el cliente consulta las actividades | el sistema informa que no existen actividades disponibles |
+
+**Prioridad:**
+
+| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
+| --- | --- | --- | --- | --- |
+| M | Alto | Medio | Proyecto mayor | 5 |
+
+### 6.3.4. HU-15 Inscribirse en una actividad
+
+Como cliente, quiero inscribirme en una actividad incluida en mi membresía, para participar en las sesiones disponibles.
+
+**Dependencias:** HU-29, HU-12, HU-14.
+
+**Criterios de aceptación:**
+
+| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
+| --- | --- | --- | --- |
+| **Principal (éxito)** | el cliente tiene una membresía vigente que incluye la actividad y existe un cupo disponible | selecciona la sesión y confirma la inscripción | el sistema registra la inscripción |
+| **Alternativo (más relevante)** | la actividad no está incluida en la membresía, el límite fue alcanzado o no hay cupos | intenta inscribirse | el sistema rechaza la inscripción e informa la razón |
+
+**Prioridad:**
+
+| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
+| --- | --- | --- | --- | --- |
+| M | Alto | Alto | Proyecto mayor | 8 |
+
+### 6.3.5. HU-16 Cancelar inscripción
+
+Como cliente, quiero cancelar una inscripción, para liberar mi cupo cuando no pueda asistir a una actividad.
+
+**Dependencias:** HU-15.
+
+**Criterios de aceptación:**
+
+| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
+| --- | --- | --- | --- |
+| **Principal (éxito)** | el cliente tiene una inscripción activa | selecciona cancelar y confirma la operación | el sistema cambia el estado de la inscripción y libera el cupo |
+| **Alternativo (más relevante)** | la inscripción ya está cancelada o no pertenece al cliente | intenta cancelarla | el sistema informa que no puede realizar la operación |
+
+**Prioridad:**
+
+| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
+| --- | --- | --- | --- | --- |
+| S | Medio | Bajo | Quick win | 2 |
+
+### 6.3.6. HU-17 Consultar clientes inscritos
+
+Como administrador o recepcionista, quiero consultar los clientes inscritos en una actividad, para conocer la participación de cada sesión.
+
+**Dependencias:** HU-15.
+
+**Criterios de aceptación:**
+
+| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
+| --- | --- | --- | --- |
+| **Principal (éxito)** | existen clientes inscritos en una actividad | el usuario autorizado consulta la lista de inscritos | el sistema muestra los clientes inscritos y el total de cupos ocupados |
+| **Alternativo (más relevante)** | no hay clientes inscritos | el usuario consulta la lista | el sistema informa que no hay inscripciones registradas |
+
+**Prioridad:**
+
+| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
+| --- | --- | --- | --- | --- |
+| S | Medio | Bajo | Quick win | 2 |
+
+### 6.3.7. HU-30 Gestionar actividades
 
 Como administrador, quiero gestionar el catálogo de actividades, para definir las actividades que ofrece el gimnasio y su capacidad máxima.
 
@@ -413,7 +598,7 @@ Como administrador, quiero gestionar el catálogo de actividades, para definir l
 | --- | --- | --- | --- | --- |
 | M | Alto | Medio | Proyecto mayor | 5 |
 
-### 6.3.2. HU-13 Gestionar espacios
+### 6.3.8. HU-31 Gestionar espacios
 
 Como administrador, quiero gestionar los espacios del gimnasio, para identificar los lugares disponibles para realizar actividades.
 
@@ -432,49 +617,11 @@ Como administrador, quiero gestionar los espacios del gimnasio, para identificar
 | --- | --- | --- | --- | --- |
 | S | Medio | Bajo | Quick win | 2 |
 
-### 6.3.3. HU-14 Programar actividades
-
-Como administrador, quiero programar actividades indicando día, horario, espacio y entrenador, para organizar las sesiones que ofrece el gimnasio.
-
-**Dependencias:** HU-12, HU-13, HU-18.
-
-**Criterios de aceptación:**
-
-| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
-| --- | --- | --- | --- |
-| **Principal (éxito)** | existe una actividad, un espacio y un entrenador disponibles | el administrador define día y horario y confirma la programación | el sistema registra la actividad programada |
-| **Alternativo (más relevante)** | el espacio o el entrenador ya tiene una programación incompatible | intenta guardar la programación | el sistema informa el conflicto y no registra la programación |
-
-**Prioridad:**
-
-| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
-| --- | --- | --- | --- | --- |
-| M | Alto | Alto | Proyecto mayor | 8 |
-
-### 6.3.4. HU-15 Cambiar entrenador de actividad programada
-
-Como administrador, quiero cambiar el entrenador asignado a una actividad programada, para mantener la continuidad de las sesiones cuando sea necesario.
-
-**Dependencias:** HU-14, HU-18.
-
-**Criterios de aceptación:**
-
-| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
-| --- | --- | --- | --- |
-| **Principal (éxito)** | existe una actividad programada | el administrador selecciona otro entrenador disponible y confirma el cambio | el sistema actualiza la asignación |
-| **Alternativo (más relevante)** | el entrenador seleccionado tiene un horario incompatible | intenta confirmar el cambio | el sistema informa el conflicto y conserva el entrenador anterior |
-
-**Prioridad:**
-
-| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
-| --- | --- | --- | --- | --- |
-| S | Medio | Medio | Proyecto mayor | 5 |
-
-### 6.3.5. HU-16 Cancelar actividad programada
+### 6.3.9. HU-32 Cancelar actividad programada
 
 Como administrador, quiero cancelar una actividad programada, para informar que la sesión no se realizará.
 
-**Dependencias:** HU-14.
+**Dependencias:** HU-12.
 
 **Criterios de aceptación:**
 
@@ -489,28 +636,30 @@ Como administrador, quiero cancelar una actividad programada, para informar que 
 | --- | --- | --- | --- | --- |
 | S | Medio | Medio | Proyecto mayor | 5 |
 
-### 6.3.6. HU-17 Consultar actividades disponibles
+### 6.3.10. HU-38 Consultar mis inscripciones
 
-Como cliente, quiero consultar las actividades programadas disponibles, para conocer las sesiones a las que puedo inscribirme según mi membresía.
+Como cliente, quiero consultar las actividades programadas en las que estoy inscrito, para recordar mis sesiones.
 
-**Dependencias:** HU-08, HU-14.
+**Dependencias:** HU-15.
 
 **Criterios de aceptación:**
 
 | **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
 | --- | --- | --- | --- |
-| **Principal (éxito)** | existen actividades programadas | el cliente consulta las actividades disponibles | el sistema muestra las actividades compatibles con su membresía y con cupos disponibles |
-| **Alternativo (más relevante)** | no hay actividades compatibles o disponibles | el cliente consulta las actividades | el sistema informa que no existen actividades disponibles |
+| **Principal (éxito)** | el cliente tiene inscripciones activas | consulta sus inscripciones | el sistema muestra las actividades programadas en las que está inscrito |
+| **Alternativo (más relevante)** | el cliente no tiene inscripciones activas | consulta sus inscripciones | el sistema informa que no tiene inscripciones |
 
 **Prioridad:**
 
 | **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
 | --- | --- | --- | --- | --- |
-| M | Alto | Medio | Proyecto mayor | 5 |
+| M | Alto | Bajo | Quick win | 2 |
 
-### 6.3.7. HU-18 Registrar entrenador
+## 6.4. Gestión de entrenadores
 
-Como administrador o recepcionista, quiero registrar un entrenador con sus datos personales y credenciales de acceso en un único flujo, para que pueda consultar las actividades y horarios que tiene asignados.
+### 6.4.1. HU-18 Registrar entrenador
+
+Como administrador o recepcionista, quiero registrar un entrenador con sus datos personales, para que reciba en su correo el enlace para crear su contraseña y pueda consultar las actividades y horarios que tiene asignados.
 
 **Dependencias:** Ninguna.
 
@@ -518,8 +667,8 @@ Como administrador o recepcionista, quiero registrar un entrenador con sus datos
 
 | **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
 | --- | --- | --- | --- |
-| **Principal (éxito)** | un administrador o recepcionista autorizado está en el formulario de registro | ingresa nombre, documento, correo electrónico obligatorio y único, teléfono opcional, contraseña y confirmación de contraseña, además de los datos específicos del entrenador | el sistema registra los datos personales, la información del entrenador y sus credenciales conjuntamente |
-| **Alternativo (más relevante)** | el documento o correo ya está registrado, el correo está vacío o tiene un formato inválido, o las contraseñas no coinciden | intenta guardar el registro | el sistema no guarda la información y muestra el error correspondiente |
+| **Principal (éxito)** | un administrador o recepcionista autorizado está en el formulario de registro | ingresa nombre, documento, correo electrónico obligatorio y único, teléfono opcional y los datos específicos del entrenador | el sistema registra los datos personales y la información del entrenador, y envía al correo registrado el enlace para crear la contraseña (HU-39) |
+| **Alternativo (más relevante)** | el documento o correo ya está registrado, o el correo está vacío o tiene un formato inválido | intenta guardar el registro | el sistema no guarda la información y muestra el error correspondiente |
 
 **Prioridad:**
 
@@ -527,37 +676,18 @@ Como administrador o recepcionista, quiero registrar un entrenador con sus datos
 | --- | --- | --- | --- | --- |
 | M | Alto | Medio | Proyecto mayor | 5 |
 
-### 6.3.8. HU-19 Inscribir cliente en actividad
+### 6.4.2. HU-19 Editar información del entrenador
 
-Como cliente, quiero inscribirme en una actividad incluida en mi membresía, para participar en las sesiones disponibles.
+Como administrador, quiero editar la información de un entrenador, para mantener sus datos actualizados.
 
-**Dependencias:** HU-08, HU-14, HU-17.
-
-**Criterios de aceptación:**
-
-| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
-| --- | --- | --- | --- |
-| **Principal (éxito)** | el cliente tiene una membresía vigente que incluye la actividad y existe un cupo disponible | selecciona la sesión y confirma la inscripción | el sistema registra la inscripción |
-| **Alternativo (más relevante)** | la actividad no está incluida en la membresía, el límite fue alcanzado o no hay cupos | intenta inscribirse | el sistema rechaza la inscripción e informa la razón |
-
-**Prioridad:**
-
-| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
-| --- | --- | --- | --- | --- |
-| M | Alto | Alto | Proyecto mayor | 8 |
-
-### 6.3.9. HU-20 Cancelar inscripción
-
-Como cliente, quiero cancelar una inscripción, para liberar mi cupo cuando no pueda asistir a una actividad.
-
-**Dependencias:** HU-19.
+**Dependencias:** HU-18, HU-20.
 
 **Criterios de aceptación:**
 
 | **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
 | --- | --- | --- | --- |
-| **Principal (éxito)** | el cliente tiene una inscripción activa | selecciona cancelar y confirma la operación | el sistema cambia el estado de la inscripción y libera el cupo |
-| **Alternativo (más relevante)** | la inscripción ya está cancelada o no pertenece al cliente | intenta cancelarla | el sistema informa que no puede realizar la operación |
+| **Principal (éxito)** | existe un entrenador registrado | el administrador modifica sus datos y guarda los cambios | el sistema actualiza la información del entrenador |
+| **Alternativo (más relevante)** | el correo electrónico ingresado ya pertenece a otro usuario o el documento está duplicado | el administrador intenta guardar los cambios | el sistema rechaza la actualización y muestra el error correspondiente |
 
 **Prioridad:**
 
@@ -565,28 +695,7 @@ Como cliente, quiero cancelar una inscripción, para liberar mi cupo cuando no p
 | --- | --- | --- | --- | --- |
 | S | Medio | Bajo | Quick win | 2 |
 
-### 6.3.10. HU-21 Consultar clientes inscritos
-
-Como administrador, recepcionista o entrenador asignado, quiero consultar los clientes inscritos en una actividad, para conocer la participación de cada sesión.
-
-**Dependencias:** HU-19.
-
-**Criterios de aceptación:**
-
-| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
-| --- | --- | --- | --- |
-| **Principal (éxito)** | existen clientes inscritos en una actividad | el usuario autorizado consulta la lista de inscritos | el sistema muestra los clientes inscritos, respetando los permisos del rol |
-| **Alternativo (más relevante)** | no hay clientes inscritos | el usuario consulta la lista | el sistema informa que no hay inscripciones registradas |
-
-**Prioridad:**
-
-| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
-| --- | --- | --- | --- | --- |
-| S | Medio | Bajo | Quick win | 2 |
-
-## 6.4. Gestión de entrenadores
-
-### 6.4.1. HU-22 Consultar entrenadores
+### 6.4.3. HU-20 Consultar entrenadores
 
 Como administrador o recepcionista, quiero consultar los entrenadores registrados, para conocer su información y disponibilidad.
 
@@ -605,7 +714,26 @@ Como administrador o recepcionista, quiero consultar los entrenadores registrado
 | --- | --- | --- | --- | --- |
 | M | Alto | Bajo | Quick win | 2 |
 
-### 6.4.2. HU-23 Administrar horarios de entrenadores
+### 6.4.4. HU-21 Consultar horarios del entrenador
+
+Como entrenador, quiero consultar las actividades programadas y los horarios que tengo asignados, para organizar mi agenda de trabajo.
+
+**Dependencias:** HU-12, HU-18.
+
+**Criterios de aceptación:**
+
+| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
+| --- | --- | --- | --- |
+| **Principal (éxito)** | el entrenador tiene actividades programadas asignadas | consulta su agenda | el sistema muestra únicamente sus actividades programadas con día, horario y espacio |
+| **Alternativo (más relevante)** | el entrenador no tiene actividades programadas asignadas | consulta su agenda | el sistema informa que no tiene actividades asignadas |
+
+**Prioridad:**
+
+| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
+| --- | --- | --- | --- | --- |
+| M | Alto | Bajo | Quick win | 2 |
+
+### 6.4.5. HU-33 Definir horario fijo del entrenador
 
 Como administrador o recepcionista, quiero definir y consultar el horario fijo de los entrenadores, para organizar su disponibilidad.
 
@@ -624,13 +752,34 @@ Como administrador o recepcionista, quiero definir y consultar el horario fijo d
 | --- | --- | --- | --- | --- |
 | S | Medio | Medio | Proyecto mayor | 5 |
 
+### 6.4.6. HU-34 Cambiar estado del entrenador
+
+Como administrador, quiero activar o desactivar a un entrenador, para controlar su acceso al sistema y su disponibilidad para nuevas actividades.
+
+**Dependencias:** HU-13, HU-18.
+
+**Criterios de aceptación:**
+
+| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
+| --- | --- | --- | --- |
+| **Principal (éxito)** | el entrenador no tiene actividades programadas asignadas | el administrador confirma su desactivación | el sistema lo desactiva y bloquea su acceso |
+| **Alternativo (más relevante)** | el entrenador tiene actividades programadas asignadas | el administrador intenta desactivarlo | el sistema exige reasignar esas actividades antes de continuar |
+
+**Nota:** Al reactivar a un entrenador, el sistema restablece su acceso sin asignarle actividades.
+
+**Prioridad:**
+
+| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
+| --- | --- | --- | --- | --- |
+| S | Medio | Medio | Relleno | 5 |
+
 ## 6.5. Dashboard y reportes
 
-### 6.5.1. HU-28 Consultar dashboard
+### 6.5.1. HU-22 Consultar dashboard
 
 Como administrador, quiero consultar un panel con indicadores generales del gimnasio, para conocer el estado de la operación.
 
-**Dependencias:** HU-01, HU-09, HU-14.
+**Dependencias:** HU-01, HU-09, HU-12.
 
 **Criterios de aceptación:**
 
@@ -645,11 +794,11 @@ Como administrador, quiero consultar un panel con indicadores generales del gimn
 | --- | --- | --- | --- | --- |
 | S | Alto | Medio | Proyecto mayor | 5 |
 
-### 6.5.2. HU-29 Configurar días de aviso de vencimiento
+### 6.5.2. HU-35 Configurar días de aviso de vencimiento
 
 Como administrador, quiero configurar los días de anticipación para los avisos de vencimiento de membresías, para recibir información oportuna.
 
-**Dependencias:** HU-28.
+**Dependencias:** HU-22.
 
 **Criterios de aceptación:**
 
@@ -719,7 +868,7 @@ Como usuario del sistema, quiero recuperar mi contraseña, para poder volver a a
 | **Principal (éxito)** | un usuario registrado olvidó su contraseña y solicita recuperarla | el sistema envía un código de un solo uso al correo registrado y el usuario lo ingresa correctamente antes de que venza | el sistema le permite establecer una nueva contraseña |
 | **Alternativo (más relevante)** | el usuario recibió un código de recuperación | el código vence o el usuario agota los tres intentos fallidos | el sistema invalida el código e indica que debe solicitar uno nuevo |
 
-**Nota:** El flujo es: (1) el usuario solicita recuperar su contraseña; (2) el sistema envía un código de un solo uso al correo electrónico registrado; (3) el usuario lo ingresa antes de que venza (15 minutos), con máximo 3 intentos fallidos; (4) si el código es válido, establece una nueva contraseña; (5) si vence o se agotan los intentos, el código queda invalidado y debe solicitarse otro. Si los datos ingresados no corresponden a una cuenta registrada, el sistema informa que no fue posible verificar la identidad. El código no se almacena en la base de datos (RN-53, RES-12).
+**Nota:** El flujo es: (1) el usuario solicita recuperar su contraseña; (2) el sistema envía un código de un solo uso al correo electrónico registrado; (3) el usuario lo ingresa antes de que venza (15 minutos), con máximo 3 intentos fallidos; (4) si el código es válido, establece una nueva contraseña; (5) si vence o se agotan los intentos, el código queda invalidado y debe solicitarse otro. Si los datos ingresados no corresponden a una cuenta registrada, el sistema informa que no fue posible verificar la identidad. El código se almacena en la base de datos de forma protegida, con su fecha de vencimiento y sus intentos fallidos (RN-53, RES-12). Este mismo flujo le permite crear su contraseña a un usuario cuyo enlace de creación venció (RN-56).
 
 **Prioridad:**
 
@@ -746,9 +895,28 @@ Como administrador, quiero asignar roles a los usuarios y configurar los permiso
 | --- | --- | --- | --- | --- |
 | M | Alto | Alto | Proyecto mayor | 8 |
 
-### 6.6.5. HU-37 Registrar usuarios administrativos
+### 6.6.5. HU-36 Demostración visual por perfil del prototipo
 
-Como administrador, quiero registrar administradores y recepcionistas con sus datos y credenciales, para gestionar el equipo de trabajo que opera el sistema.
+Como persona que revisa el prototipo, quiero ver una demostración de las vistas de cada perfil, para conocer lo que puede hacer cada tipo de usuario.
+
+**Dependencias:** Ninguna.
+
+**Criterios de aceptación:**
+
+| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
+| --- | --- | --- | --- |
+| **Principal (éxito)** | una persona consulta el prototipo web o móvil | selecciona uno de los cuatro perfiles | el prototipo muestra sus vistas de ejemplo |
+| **Alternativo (más relevante)** | una persona usa la demostración | intenta acceder a datos reales | el prototipo aclara que la demostración no autentica usuarios ni permite acceder a datos reales |
+
+**Prioridad:**
+
+| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
+| --- | --- | --- | --- | --- |
+| C | Bajo | Bajo | Relleno | 2 |
+
+### 6.6.6. HU-37 Registrar usuarios administrativos
+
+Como administrador, quiero registrar administradores y recepcionistas con sus datos, para gestionar el equipo de trabajo que opera el sistema.
 
 **Dependencias:** HU-24, HU-27 (Requiere el módulo de autenticación y los roles definidos). La primera cuenta de administrador se crea mediante la configuración inicial del sistema (RES-11); a partir de ella se registran los demás administradores y recepcionistas con esta historia.
 
@@ -756,14 +924,59 @@ Como administrador, quiero registrar administradores y recepcionistas con sus da
 
 | **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
 | --- | --- | --- | --- |
-| **Principal (éxito)** | un administrador está en el módulo de usuarios | ingresa nombre, documento, correo obligatorio y único, teléfono opcional, rol (Administrador o Recepcionista), contraseña y confirmación | el sistema guarda los datos personales y las credenciales conjuntamente y permite iniciar sesión con el correo y los permisos de su rol |
-| **Alternativo (más relevante)** | el correo está vacío, mal formado o duplicado, o la confirmación de contraseña no coincide | el administrador intenta guardar el alta | el sistema no guarda y muestra el error correspondiente; también rechaza documentos duplicados |
+| **Principal (éxito)** | un administrador está en el módulo de usuarios | ingresa nombre, documento, correo obligatorio y único, teléfono opcional y rol (Administrador o Recepcionista) | el sistema guarda los datos personales y envía al correo registrado el enlace para crear la contraseña (HU-39); una vez creada, el usuario puede iniciar sesión con los permisos de su rol |
+| **Alternativo (más relevante)** | el correo está vacío, mal formado o duplicado | el administrador intenta guardar el alta | el sistema no guarda y muestra el error correspondiente; también rechaza documentos duplicados |
 
 **Prioridad:**
 
 | **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
 | --- | --- | --- | --- | --- |
 | M | Alto | Medio | Proyecto mayor | 5 |
+
+### 6.6.7. HU-39 Crear contraseña
+
+Como usuario registrado, quiero crear mi contraseña desde el enlace que recibo por correo, para acceder al sistema con una contraseña que solo yo conozco.
+
+**Dependencias:** HU-01, HU-18 o HU-37 (el registro genera el enlace).
+
+**Criterios de aceptación:**
+
+| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
+| --- | --- | --- | --- |
+| **Principal (éxito)** | el usuario abre un enlace que no ha sido usado ni ha vencido | ingresa una contraseña y una confirmación que coinciden | el sistema guarda la contraseña, invalida el enlace y le permite iniciar sesión |
+| **Enlace no válido** | el enlace ya fue usado o venció | el usuario lo abre | el sistema informa que el enlace no es válido y le indica que puede crear su contraseña mediante la recuperación de contraseña (HU-26) |
+| **Alternativo (más relevante)** | la contraseña y su confirmación no coinciden | el usuario intenta guardar | el sistema no guarda la contraseña y muestra el error correspondiente |
+
+**Nota:** El enlace es de un solo uso y vence a las 24 horas (RN-56). La primera cuenta Administrador no usa este flujo (RES-11).
+
+**Prioridad:**
+
+| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
+| --- | --- | --- | --- | --- |
+| M | Alto | Medio | Proyecto mayor | 5 |
+
+## 6.7. Notificaciones
+
+### 6.7.1. HU-40 Recibir aviso de vencimiento
+
+Como cliente, quiero recibir un correo cuando mi membresía esté próxima a vencer, para renovarla a tiempo.
+
+**Dependencias:** HU-09, HU-35.
+
+**Criterios de aceptación:**
+
+| **Escenario** | **GIVEN (Dado que)** | **WHEN (Cuando)** | **THEN (Entonces)** |
+| --- | --- | --- | --- |
+| **Principal (éxito)** | el cliente está activo y su membresía activa entra en el período de días de aviso configurado | el sistema realiza la verificación diaria de vencimientos | envía al cliente un correo con el tipo de membresía y la fecha de vencimiento, y registra el aviso |
+| **Alternativo (más relevante)** | el sistema ya envió el aviso de esa membresía | se realiza una nueva verificación diaria | el sistema no envía el aviso de nuevo |
+
+**Nota:** El aviso solo se envía al cliente. El administrador y el recepcionista consultan las membresías próximas a vencer en el sistema (HU-22, HU-23).
+
+**Prioridad:**
+
+| **MoSCoW** | **Valor** | **Esfuerzo** | **Cuadrante V/E** | **Puntos de historia** |
+| --- | --- | --- | --- | --- |
+| S | Medio | Medio | Relleno | 5 |
 
 # 7. Alcance del MVP
 
@@ -774,4 +987,5 @@ Como administrador, quiero registrar administradores y recepcionistas con sus da
 | **Gestión de actividades** | Gestionar actividades · Gestionar espacios · Programar actividades · Asignar entrenadores · Consultar actividades disponibles · Permitir a los clientes inscribirse según su membresía |
 | **Gestión de entrenadores** | Registrar entrenadores · Consultar entrenadores · Definir horario fijo · Asignar entrenadores a actividades programadas |
 | **Dashboard y reportes** | Consultar clientes activos · Consultar membresías activas y vencidas · Consultar actividades programadas · Consultar membresías próximas a vencer · Configurar días de aviso |
-| **Autenticación y permisos** | Iniciar sesión · Cerrar sesión · Recuperar contraseña por correo · Registrar usuarios con datos y credenciales en un único flujo · Administrar roles y permisos · Demostración visual por perfil en web y móvil · Controlar acceso según el rol del usuario |
+| **Autenticación y permisos** | Iniciar sesión · Cerrar sesión · Recuperar contraseña por correo · Registrar usuarios · Crear la contraseña mediante el enlace enviado al correo · Administrar roles y permisos · Demostración visual por perfil en web y móvil · Controlar acceso según el rol del usuario |
+| **Notificaciones** | Enviar el enlace para crear la contraseña · Enviar el código de recuperación de contraseña · Avisar al cliente el vencimiento de su membresía |

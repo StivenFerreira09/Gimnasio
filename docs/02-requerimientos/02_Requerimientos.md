@@ -6,7 +6,7 @@
 
 | ID | Descripción | Roles autorizados |
 |---|---|---|
-| RF-01 | Registrar un nuevo cliente con nombre, documento, correo electrónico obligatorio y único, teléfono opcional, contraseña y confirmación de contraseña, validando los datos y guardando la ficha y las credenciales en un único flujo. | Administrador, Recepcionista |
+| RF-01 | Registrar un nuevo cliente con nombre, documento, correo electrónico obligatorio y único y teléfono opcional, validando los datos. Al guardar, el sistema envía al correo registrado un enlace para que el cliente cree su contraseña (RF-40). | Administrador, Recepcionista |
 | RF-02 | Consultar el listado de clientes registrados y el detalle de un cliente seleccionado. | Administrador, Recepcionista |
 | RF-03 | Buscar un cliente por nombre o documento, informando si no hay coincidencias. | Administrador, Recepcionista |
 | RF-04 | Editar los datos de un cliente existente y guardar los cambios con confirmación. | Administrador, Recepcionista (según los permisos de su rol) |
@@ -45,7 +45,7 @@
 
 | ID | Descripción | Roles autorizados |
 |---|---|---|
-| RF-20 | Registrar un entrenador con nombre, documento, correo electrónico obligatorio y único, teléfono opcional, contraseña y confirmación de contraseña, además de los datos específicos del entrenador, guardando la ficha y las credenciales en un único flujo. | Administrador, Recepcionista |
+| RF-20 | Registrar un entrenador con nombre, documento, correo electrónico obligatorio y único, teléfono opcional y los datos específicos del entrenador. Al guardar, el sistema envía al correo registrado un enlace para que el entrenador cree su contraseña (RF-40). | Administrador, Recepcionista |
 | RF-21 | Editar la información de un entrenador. | Administrador |
 | RF-22 | Consultar a los entrenadores registrados y su detalle. | Administrador, Recepcionista |
 | RF-23 | Consultar qué entrenador está asignado a cada actividad programada. | Administrador, Recepcionista, Cliente |
@@ -69,7 +69,14 @@
 | RF-28 | Restringir el acceso a las funcionalidades según 4 roles fijos: Administrador, Recepcionista, Entrenador y Cliente, de acuerdo con los permisos configurados para cada rol. | Sistema (regla transversal) |
 | RF-37 | Asignar roles a los usuarios y configurar los permisos de cada rol. El Administrador dispone de todas las operaciones permitidas al Recepcionista y, además, de sus operaciones administrativas exclusivas; el Recepcionista no puede acceder a estas últimas. | Administrador |
 | RF-38 | Mostrar una demostración visual de los perfiles Administrador, Recepcionista, Entrenador y Cliente en los prototipos web y móvil, aclarando que la demostración no autentica usuarios ni permite acceder a datos reales. | Administrador, Recepcionista, Entrenador, Cliente |
-| RF-39 | Registrar usuarios con rol Administrador o Recepcionista, con sus datos personales, correo electrónico obligatorio y único, teléfono opcional y credenciales de acceso en un único flujo. La primera cuenta Administrador se crea mediante configuración inicial controlada. | Administrador |
+| RF-39 | Registrar usuarios con rol Administrador o Recepcionista, con sus datos personales, correo electrónico obligatorio y único y teléfono opcional. Al guardar, el sistema envía al correo registrado un enlace para que el usuario cree su contraseña (RF-40). La primera cuenta Administrador se crea mediante configuración inicial controlada. | Administrador |
+| RF-40 | Crear la contraseña desde el enlace recibido por correo: el usuario ingresa la contraseña y su confirmación. El enlace es de un solo uso y vence a las 24 horas. | Usuario registrado sin contraseña |
+
+### 8.7. Notificaciones
+
+| ID | Descripción | Roles autorizados |
+|---|---|---|
+| RF-41 | Enviar un correo al cliente cuando su membresía activa entra en el período de días de aviso configurado, indicando el tipo de membresía y la fecha de vencimiento. | Sistema (proceso automático) |
 
 ---
 
@@ -81,7 +88,7 @@
 |---|---|
 | RNF-01 | Las contraseñas de los usuarios deberán almacenarse mediante un hash seguro de contraseña; nunca en texto plano ni con cifrado reversible. |
 | RNF-02 | El sistema deberá implementar control de acceso basado en roles (RBAC), de acuerdo con los permisos configurados para cada rol. |
-| RNF-11 | Los códigos de recuperación de contraseña no deberán almacenarse en texto plano ni registrarse en los registros (logs) del sistema. |
+| RNF-11 | Los códigos de recuperación de contraseña y los enlaces de creación de contraseña no deberán almacenarse en texto plano ni registrarse en los registros (logs) del sistema. |
 
 ### 9.2. Usabilidad
 
@@ -94,7 +101,7 @@
 
 | ID | Requisito |
 |---|---|
-| RNF-05 | El sistema deberá estar disponible durante el horario de atención del gimnasio. La disponibilidad 24/7 es una meta para un despliegue productivo; en el entorno académico no se garantiza, porque el sistema se despliega en una única instancia de servidor (RES-12). |
+| RNF-05 | El sistema deberá estar disponible durante el horario de atención del gimnasio. La disponibilidad 24/7 es una meta para un despliegue productivo; en el entorno académico no se garantiza. |
 
 ### 9.4. Integridad de datos
 
@@ -119,7 +126,7 @@
 
 | ID | Requisito |
 |---|---|
-| RNF-10 | El sistema deberá mantener una estructura modular y separada por dominios, incluyendo clientes, membresías, actividades, entrenadores y autenticación. |
+| RNF-10 | El sistema deberá mantener una estructura modular y separada por dominios, incluyendo clientes, membresías, actividades, entrenadores, panel de control, autenticación y notificaciones. |
 
 ---
 
@@ -129,7 +136,7 @@
 
 | ID | Regla de negocio |
 |---|---|
-| RN-01 | Todo cliente debe contar con nombre, documento, correo electrónico y contraseña antes de ser registrado; el correo es obligatorio y único, y el teléfono es opcional. |
+| RN-01 | Todo cliente debe contar con nombre, documento y correo electrónico antes de ser registrado; el correo es obligatorio y único, y el teléfono es opcional. La contraseña la crea el propio cliente (RN-56). |
 | RN-02 | Cada usuario del sistema (cliente, entrenador, recepcionista o administrador) debe tener un número de documento único. |
 | RN-03 | Un cliente puede encontrarse en estado activo o inactivo. |
 | RN-04 | La desactivación de un cliente debe ser realizada por un administrador y requiere confirmación previa. |
@@ -178,7 +185,7 @@
 | ID | Regla de negocio |
 |---|---|
 | RN-22 | Un entrenador debe estar registrado en el sistema antes de poder ser asignado a una actividad programada. |
-| RN-23 | La información obligatoria del entrenador es nombre, documento y correo electrónico; el correo es obligatorio y único, y el teléfono es opcional. Sus credenciales se crean en el mismo flujo de registro. |
+| RN-23 | La información obligatoria del entrenador es nombre, documento y correo electrónico; el correo es obligatorio y único, y el teléfono es opcional. La contraseña la crea el propio entrenador (RN-56). |
 | RN-24 | Una actividad programada solo puede asignarse a un entrenador si su horario está dentro del horario fijo del entrenador definido por el administrador o el recepcionista. |
 | RN-25 | Un entrenador solamente puede consultar las actividades programadas y horarios que le han sido asignados. |
 | RN-48 | Antes de desactivar a un entrenador, sus actividades programadas deben reasignarse a otro entrenador que cumpla RN-16 y RN-24. Un entrenador inactivo no puede iniciar sesión. |
@@ -206,9 +213,17 @@
 | RN-35 | Al cerrar sesión, el usuario debe perder el acceso a las funcionalidades protegidas hasta volver a autenticarse. |
 | RN-36 | El cliente solamente puede consultar y gestionar la información correspondiente a su propia cuenta, membresía e inscripciones. |
 | RN-37 | El entrenador solamente puede consultar la información relacionada con sus propias actividades programadas y horarios asignados. |
-| RN-50 | El administrador y el recepcionista pueden registrar clientes y entrenadores con sus datos y credenciales en un único flujo. El recepcionista no puede registrar administradores ni recepcionistas. Solo el administrador puede registrar usuarios con rol Administrador o Recepcionista, también con sus datos y credenciales en un único flujo. La primera cuenta Administrador se crea mediante configuración inicial controlada. |
+| RN-50 | El administrador y el recepcionista pueden registrar clientes y entrenadores. El recepcionista no puede registrar administradores ni recepcionistas; solo el administrador puede registrar usuarios con esos roles. En todos los casos, la contraseña la crea el propio usuario (RN-56). La primera cuenta Administrador se crea mediante configuración inicial controlada. |
 | RN-51 | El correo electrónico de cada cuenta debe ser obligatorio y único, y se utiliza como identificador para iniciar sesión y recuperar la contraseña. |
-| RN-53 | El código de recuperación de contraseña es de un solo uso, vence a los 15 minutos y admite máximo 3 intentos fallidos; al agotarlos o vencerse, el código queda invalidado y el usuario debe solicitar uno nuevo. El código no se almacena en la base de datos. |
+| RN-53 | El código de recuperación de contraseña es de un solo uso, vence a los 15 minutos y admite máximo 3 intentos fallidos; al agotarlos o vencerse, el código queda invalidado y el usuario debe solicitar uno nuevo. El código se almacena en la base de datos de forma protegida (RNF-11), con su fecha de vencimiento y sus intentos fallidos. |
+| RN-56 | Al registrar un usuario, el sistema no solicita contraseña: envía al correo registrado un enlace de un solo uso, válido por 24 horas, para que el usuario la cree. Mientras no la cree, el usuario no puede iniciar sesión. Si el enlace vence, el usuario puede crear su contraseña mediante la recuperación de contraseña (RF-27). No aplica a la primera cuenta Administrador (RES-11). |
+| RN-57 | La contraseña y su confirmación deben coincidir para que el sistema la guarde. |
+
+### 10.7. Notificaciones
+
+| ID | Regla de negocio |
+|---|---|
+| RN-58 | El aviso de vencimiento se envía una sola vez por membresía, únicamente al cliente y solo si está activo. Las membresías reemplazadas no generan aviso. El Administrador y el Recepcionista consultan las membresías próximas a vencer en el sistema (RF-10, RF-24). |
 
 ---
 
@@ -218,16 +233,17 @@
 |---|---|
 | RES-01 | La solución tecnológica operará exclusivamente bajo cuatro perfiles de usuario: Administrador, Recepcionista, Entrenador y Cliente. |
 | RES-02 | La disponibilidad de módulos y operaciones dentro de la plataforma estará restringida según el rol de la cuenta autenticada. |
-| RES-03 | El sistema utilizará el motor de base de datos relacional MySQL para el almacenamiento persistente de usuarios, roles, permisos, clientes, entrenadores, horarios de entrenadores, tipos de membresía, beneficios, membresías, actividades, espacios, programaciones e inscripciones. |
+| RES-03 | El sistema utilizará el motor de base de datos relacional MySQL para el almacenamiento persistente de usuarios, roles, permisos, clientes, entrenadores, horarios de entrenadores, tipos de membresía, beneficios, membresías, actividades, espacios, programaciones, inscripciones, códigos y enlaces de contraseña, y avisos de vencimiento enviados. |
 | RES-04 | La información personal y credenciales deben estar resguardadas mediante controles de seguridad y encriptación de acceso. |
-| RES-05 | La etapa de desarrollo abarcará la construcción completa de las 38 historias de usuario aprobadas: 27 de la Fase 1 y 11 incorporadas mediante la solicitud de cambio realizada en la Fase 4. |
+| RES-05 | La etapa de desarrollo abarcará la construcción completa de las 40 historias de usuario aprobadas: 27 de la Fase 1, 11 incorporadas mediante la solicitud de cambio realizada en la Fase 4 y 2 incorporadas con el servicio de notificaciones. |
 | RES-06 | El nivel de prioridad asignado en el backlog servirá solo para ordenar el flujo de trabajo, sin eliminar ninguna función del alcance total. |
 | RES-07 | Para asignar una membresía es condición necesaria la existencia previa en base de datos del cliente y del tipo de membresía. |
 | RES-08 | Inscribirse en una actividad programada exige contar con una programación activa, un cliente registrado, una membresía activa cuyo tipo incluya la actividad, el límite del período disponible y cupo libre. |
 | RES-09 | El rol Cliente solo operará sobre su propia información e inscripciones; el Entrenador solo consultará sus actividades programadas y su agenda asignada. |
-| RES-10 | Cualquier funcionalidad fuera de las 38 historias aprobadas será tratada como un requerimiento adicional y requerirá solicitud de cambio. |
+| RES-10 | Cualquier funcionalidad fuera de las 40 historias aprobadas será tratada como un requerimiento adicional y requerirá solicitud de cambio. |
 | RES-11 | La primera cuenta con rol Administrador se crea mediante una configuración inicial controlada del sistema (carga de datos iniciales). Las demás cuentas de administradores y recepcionistas se registran desde el sistema mediante RF-39. |
-| RES-12 | El sistema se desplegará en una única instancia de servidor, ya que los códigos de recuperación de contraseña se conservan temporalmente en la memoria del servidor (RN-53). Si el servidor se reinicia, los códigos pendientes se pierden y el usuario debe solicitar uno nuevo. |
+| RES-12 | Los códigos de recuperación y los enlaces de creación de contraseña se conservan en la base de datos con su vencimiento, de modo que no se pierden si un servicio del sistema se reinicia. |
+| RES-13 | El backend se desarrollará con Spring Boot bajo una arquitectura de microservicios, con un microservicio por cada dominio funcional: clientes, membresías, actividades, entrenadores, panel de control, autenticación y notificaciones. |
 
 ---
 
@@ -237,7 +253,7 @@ Los criterios de aceptación se numeran por requisito funcional: una historia pu
 
 | Código | RF Relacionado | Criterio de Aceptación (Given / When / Then) |
 |---|---|---|
-| CA-01 | RF-01 | **GIVEN** que el Administrador o el Recepcionista está en el formulario de registro, **WHEN** ingresa nombre, documento, correo electrónico obligatorio y único, teléfono opcional, contraseña y confirmación válidas, y envía el formulario, **THEN** el sistema guarda la ficha del cliente y sus credenciales conjuntamente y confirma el registro exitoso. |
+| CA-01 | RF-01 | **GIVEN** que el Administrador o el Recepcionista está en el formulario de registro, **WHEN** ingresa nombre, documento, correo electrónico obligatorio y único y teléfono opcional válidos, y envía el formulario, **THEN** el sistema guarda la ficha del cliente, envía al correo registrado el enlace para crear la contraseña y confirma el registro exitoso. |
 | CA-02 | RF-02 | **GIVEN** que un Administrador o Recepcionista accede a la sección de clientes, **WHEN** solicita el listado general o selecciona un cliente específico, **THEN** la plataforma despliega la lista o el expediente detallado del cliente. |
 | CA-03 | RF-03 | **GIVEN** que un usuario autorizado ingresa un nombre o documento en el buscador, **WHEN** ejecuta la consulta, **THEN** el sistema proyecta los resultados coincidentes o informa que no hay registros asociados. |
 | CA-04 | RF-04 | **GIVEN** que un usuario autorizado modifica la información de un cliente, **WHEN** guarda los cambios con datos válidos, **THEN** la base de datos actualiza el expediente y confirma la operación. |
@@ -256,7 +272,7 @@ Los criterios de aceptación se numeran por requisito funcional: una historia pu
 | CA-17 | RF-17 | **GIVEN** que el Administrador o el Recepcionista abre el detalle de una actividad programada, **WHEN** consulta la lista de participantes, **THEN** el sistema lista los nombres de los clientes inscritos y el total de cupos ocupados. |
 | CA-18 | RF-18 | **GIVEN** que un Entrenador autenticado ingresa a su panel, **WHEN** consulta su agenda de trabajo, **THEN** el sistema le presenta únicamente sus actividades programadas con día, horario y espacio. |
 | CA-19 | RF-19 | **GIVEN** que un Cliente autenticado ingresa a su perfil, **WHEN** abre la opción de inscripciones, **THEN** el sistema despliega las actividades programadas en las que se encuentra inscrito. |
-| CA-20 | RF-20 | **GIVEN** que el Administrador o el Recepcionista ingresa los datos de un nuevo entrenador, **WHEN** guarda el registro con nombre, documento, correo electrónico obligatorio y único, teléfono opcional, contraseña y confirmación válidas, además de los datos específicos del entrenador, **THEN** el sistema crea la ficha del entrenador y sus credenciales conjuntamente. |
+| CA-20 | RF-20 | **GIVEN** que el Administrador o el Recepcionista ingresa los datos de un nuevo entrenador, **WHEN** guarda el registro con nombre, documento, correo electrónico obligatorio y único, teléfono opcional y los datos específicos del entrenador, **THEN** el sistema crea la ficha del entrenador y envía al correo registrado el enlace para crear la contraseña. |
 | CA-21 | RF-21 | **GIVEN** que el Administrador modifica la información de un entrenador, **WHEN** valida y guarda los cambios, **THEN** el sistema actualiza el expediente del entrenador. |
 | CA-22 | RF-22 | **GIVEN** que el Administrador o el Recepcionista accede al módulo de entrenadores, **WHEN** solicita el directorio, **THEN** la plataforma despliega la lista de entrenadores y permite ver el detalle de cada uno. |
 | CA-23 | RF-23 | **GIVEN** que un usuario consulta el detalle de una actividad programada, **WHEN** revisa la ficha informativa, **THEN** el sistema muestra con claridad el entrenador asignado. |
@@ -275,8 +291,10 @@ Los criterios de aceptación se numeran por requisito funcional: una historia pu
 | CA-36 | RF-36 | **GIVEN** que el Administrador está en la configuración del sistema, **WHEN** ingresa un número de días de aviso válido (mayor o igual a 1) y guarda, **THEN** el sistema aplica el valor a la clasificación de membresías próximas a vencer en todo el gimnasio. |
 | CA-37 | RF-37 | **GIVEN** que el Administrador consulta los roles disponibles, **WHEN** asigna un rol a un usuario o modifica los permisos de un rol, **THEN** el sistema actualiza el acceso de los usuarios según los permisos de su rol. El Administrador conserva todas las operaciones permitidas al Recepcionista y dispone además de sus operaciones administrativas exclusivas. |
 | CA-38 | RF-38 | **GIVEN** que una persona consulta la demostración del prototipo, **WHEN** selecciona o revisa uno de los cuatro perfiles, **THEN** el prototipo muestra sus vistas de ejemplo y aclara que no autentica usuarios ni permite acceder a datos reales; el inicio de sesión real se realiza con correo electrónico y contraseña. |
-| CA-39 | RF-39 | **GIVEN** que el Administrador está en el módulo de usuarios, **WHEN** registra a una persona con sus datos, documento no registrado, correo electrónico obligatorio y único, teléfono opcional, rol Administrador o Recepcionista, contraseña y confirmación, **THEN** el sistema guarda los datos personales y las credenciales conjuntamente y le permite iniciar sesión con los permisos de su rol. |
+| CA-39 | RF-39 | **GIVEN** que el Administrador está en el módulo de usuarios, **WHEN** registra a una persona con sus datos, documento no registrado, correo electrónico obligatorio y único, teléfono opcional y rol Administrador o Recepcionista, **THEN** el sistema guarda los datos, envía al correo registrado el enlace para crear la contraseña y, una vez creada, le permite iniciar sesión con los permisos de su rol. |
 | CA-40 | RF-10 | **GIVEN** que existen membresías activas cuya fecha de vencimiento está dentro de los días de aviso configurados, **WHEN** el Administrador o el Recepcionista consulta las membresías próximas a vencer, **THEN** el sistema muestra el cliente asociado y la fecha de vencimiento de cada una; si no hay ninguna, informa que no hay membresías en esa clasificación. |
+| CA-41 | RF-40 | **GIVEN** que un usuario registrado abre el enlace recibido por correo, **WHEN** el enlace no ha sido usado, no ha vencido y el usuario ingresa una contraseña y una confirmación que coinciden, **THEN** el sistema guarda la contraseña, invalida el enlace y le permite iniciar sesión; si el enlace ya fue usado o venció, informa que no es válido y le indica que puede crear su contraseña mediante la recuperación de contraseña. |
+| CA-42 | RF-41 | **GIVEN** que un cliente activo tiene una membresía activa cuya fecha de vencimiento entra en el período de días de aviso configurado, **WHEN** el sistema realiza la verificación diaria de vencimientos, **THEN** envía al cliente un correo con el tipo de membresía y la fecha de vencimiento, y registra el aviso para no enviarlo de nuevo por la misma membresía. |
 
 ---
 
@@ -286,7 +304,7 @@ La fila **Transversal** corresponde a una regla que el sistema aplica en todas l
 
 | Historia | Descripción | Requerimiento funcional | Criterios de aceptación | Reglas de negocio | Entidades del modelo ER |
 |---|---|---|---|---|---|
-| HU-01 | Registrar cliente | RF-01 | CA-01 | RN-01, RN-02 | USUARIO, CLIENTE |
+| HU-01 | Registrar cliente | RF-01 | CA-01 | RN-01, RN-02, RN-56 | USUARIO, CLIENTE, TOKEN_CONTRASENA |
 | HU-02 | Consultar clientes | RF-02 | CA-02 | RN-36 | USUARIO, CLIENTE |
 | HU-03 | Buscar cliente | RF-03 | CA-03 | — | USUARIO, CLIENTE |
 | HU-04 | Editar información del cliente | RF-04 | CA-04 | RN-01, RN-02 | USUARIO, CLIENTE |
@@ -303,7 +321,7 @@ La fila **Transversal** corresponde a una regla que el sistema aplica en todas l
 | HU-15 | Inscribirse en una actividad | RF-15 | CA-15 | RN-17, RN-18, RN-21, RN-39, RN-40, RN-41, RN-42, RN-45 | CLIENTE, INSCRIPCION, PROGRAMACION, ACTIVIDAD, MEMBRESIA, TIPO_MEMBRESIA, relación «permite» |
 | HU-16 | Cancelar inscripción | RF-16 | CA-16 | RN-19, RN-20, RN-40 | CLIENTE, INSCRIPCION, PROGRAMACION |
 | HU-17 | Consultar clientes inscritos | RF-17 | CA-17 | — | PROGRAMACION, INSCRIPCION, CLIENTE |
-| HU-18 | Registrar entrenador | RF-20 | CA-20 | RN-02, RN-23 | USUARIO, ENTRENADOR |
+| HU-18 | Registrar entrenador | RF-20 | CA-20 | RN-02, RN-23, RN-56 | USUARIO, ENTRENADOR, TOKEN_CONTRASENA |
 | HU-19 | Editar información del entrenador | RF-21 | CA-21 | RN-02, RN-23 | USUARIO, ENTRENADOR |
 | HU-20 | Consultar entrenadores | RF-22 | CA-22 | — | USUARIO, ENTRENADOR |
 | HU-21 | Consultar horarios del entrenador | RF-18 | CA-18 | RN-25, RN-37 | ENTRENADOR, PROGRAMACION, ACTIVIDAD, ESPACIO |
@@ -311,7 +329,7 @@ La fila **Transversal** corresponde a una regla que el sistema aplica en todas l
 | HU-23 | Consultar membresías próximas a vencer | RF-10 | CA-40 | RN-10, RN-28, RN-49 | MEMBRESIA, CLIENTE, CONFIGURACION |
 | HU-24 | Iniciar sesión | RF-25 | CA-25 | RN-05, RN-30, RN-32, RN-34, RN-48 | USUARIO, ROL, PERMISO (relación «concede») |
 | HU-25 | Cerrar sesión | RF-26 | CA-26 | RN-35 | No requiere persistencia en el modelo |
-| HU-26 | Recuperar contraseña | RF-27 | CA-27 | RN-53, RES-12, RNF-11 | USUARIO (correo electrónico, contraseña). El código de verificación no se almacena en la base de datos (RN-53) |
+| HU-26 | Recuperar contraseña | RF-27 | CA-27 | RN-53, RES-12, RNF-11 | USUARIO, TOKEN_CONTRASENA |
 | HU-27 | Administrar roles y permisos | RF-37 | CA-37 | RN-31, RN-32, RN-33 | USUARIO, ROL, PERMISO (relación «concede») |
 | HU-28 | Gestionar beneficios | RF-29 | CA-29 | RN-46, RN-47, RN-55 | BENEFICIO |
 | HU-29 | Configurar actividades y beneficios de un tipo de membresía | RF-30 | CA-30 | RN-39, RN-46 | TIPO_MEMBRESIA, ACTIVIDAD, BENEFICIO, relaciones «permite» e «incluye» |
@@ -322,6 +340,8 @@ La fila **Transversal** corresponde a una regla que el sistema aplica en todas l
 | HU-34 | Cambiar estado del entrenador | RF-35 | CA-35 | RN-16, RN-24, RN-48 | USUARIO (estado), ENTRENADOR, PROGRAMACION |
 | HU-35 | Configurar días de aviso de vencimiento | RF-36 | CA-36 | RN-49, RN-54 | CONFIGURACION |
 | HU-36 | Demostración visual por perfil del prototipo | RF-38 | CA-38 | — | No requiere persistencia; corresponde a vistas de muestra del prototipo |
-| HU-37 | Registrar usuarios administrativos | RF-39 | CA-39 | RN-02, RN-33, RN-50, RN-51, RES-11 | USUARIO, ROL |
+| HU-37 | Registrar usuarios administrativos | RF-39 | CA-39 | RN-02, RN-33, RN-50, RN-51, RN-56, RES-11 | USUARIO, ROL, TOKEN_CONTRASENA |
 | HU-38 | Consultar mis inscripciones | RF-19 | CA-19 | RN-36 | CLIENTE, INSCRIPCION, PROGRAMACION, ACTIVIDAD, ESPACIO |
+| HU-39 | Crear contraseña | RF-40 | CA-41 | RN-56, RN-57, RES-12, RNF-11 | USUARIO, TOKEN_CONTRASENA |
+| HU-40 | Recibir aviso de vencimiento | RF-41 | CA-42 | RN-10, RN-49, RN-58 | CLIENTE, MEMBRESIA, TIPO_MEMBRESIA, CONFIGURACION, AVISO_VENCIMIENTO |
 | Transversal | Control de acceso por rol (aplica a todas las historias) | RF-28 | CA-28 | RN-30, RN-32, RN-34 | USUARIO, ROL, PERMISO (relación «concede») |

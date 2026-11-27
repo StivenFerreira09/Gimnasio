@@ -1,57 +1,70 @@
 # Sistema de Gestión para Gimnasios
 
-Plataforma diseñada para optimizar y centralizar la gestión operativa y administrativa de un gimnasio. El sistema busca facilitar el control de clientes, membresías, clases y entrenadores, reduciendo la dependencia de registros manuales y mejorando el acceso a la información.
+Plataforma diseñada para optimizar y centralizar la gestión operativa y administrativa de un gimnasio. El sistema facilita el control de clientes, membresías, actividades y entrenadores, reduce la dependencia de registros manuales y mejora el acceso a la información.
 
 ---
 
 ## Objetivo del proyecto
 
-El objetivo principal es desarrollar una solución centralizada que permita mejorar la organización y administración de un gimnasio.
+Desarrollar una solución centralizada que mejore la organización y la administración de un gimnasio, orientada a:
 
-El sistema estará orientado a:
+* **Optimizar la administración:** mantener un control claro y actualizado de los clientes, sus membresías y las fechas de vencimiento.
+* **Centralizar la información:** reunir en una sola plataforma la información de clientes, membresías, actividades, entrenadores y otros procesos administrativos.
+* **Mejorar la gestión operativa:** facilitar el registro, la consulta y la actualización de la información necesaria para el funcionamiento diario del gimnasio.
+* **Fortalecer la gestión de actividades:** facilitar la programación de actividades, la asignación de entrenadores y la gestión de inscripciones.
+* **Reducir procesos manuales:** disminuir el uso de registros dispersos y hojas de cálculo.
 
-* **Optimizar la administración:** Mantener un control claro y actualizado de los clientes, sus membresías y las fechas de vencimiento.
-* **Centralizar la información:** Reunir en una sola plataforma la información relacionada con clientes, membresías, clases, entrenadores y otros procesos administrativos.
-* **Mejorar la gestión operativa:** Facilitar el registro, consulta y actualización de la información necesaria para el funcionamiento diario del gimnasio.
-* **Fortalecer la gestión de clases:** Facilitar la programación de clases, asignación de entrenadores y gestión de inscripciones.
-* **Reducir procesos manuales:** Disminuir el uso de registros dispersos y hojas de cálculo, mejorando la organización y eficiencia del personal.
+---
+
+## Arquitectura
+
+El backend se desarrolla con **Spring Boot** bajo una arquitectura de **microservicios**. Cada módulo funcional del sistema es un microservicio independiente. La información se almacena en **MySQL** (RES-03).
+
+| Microservicio | Responsabilidad | Requerimientos |
+| --- | --- | --- |
+| `ms-clientes` | Registro, consulta, búsqueda, edición y cambio de estado de clientes. | RF-01 a RF-05 |
+| `ms-membresias` | Tipos de membresía, beneficios, actividades incluidas con sus límites, asignación, renovación y consulta de membresías. | RF-06 a RF-11, RF-29, RF-30 |
+| `ms-actividades` | Catálogo de actividades, espacios, programación, inscripciones y cancelaciones. | RF-12 a RF-19, RF-31 a RF-33 |
+| `ms-entrenadores` | Registro, edición, consulta, horario fijo y cambio de estado de entrenadores. | RF-20 a RF-23, RF-34, RF-35 |
+| `ms-panel-control` | Panel con indicadores generales y configuración de los días de aviso de vencimiento. | RF-24, RF-36 |
+| `ms-autenticacion` | Inicio y cierre de sesión, recuperación de contraseña, roles, permisos y registro de usuarios administrativos. | RF-25 a RF-28, RF-37, RF-39 |
+| `ms-notificaciones` | Envío de correos: enlace para crear la contraseña, código de recuperación de contraseña y aviso de vencimiento de membresía al cliente. | RF-27 (envío del código) |
 
 ---
 
 ## Alcance del sistema
 
-El proyecto contempla el desarrollo de los siguientes módulos y componentes principales:
+### Gestión de clientes
 
-### Gestión de clientes y membresías
+Registro de clientes con sus datos personales, consulta, búsqueda, edición y activación o desactivación. Un cliente inactivo no puede iniciar sesión.
 
-Permitirá registrar y administrar la información de los clientes, así como gestionar los diferentes tipos de membresías, su asignación, vigencia, renovación y fechas de vencimiento.
+### Gestión de membresías
 
-### Gestión de clases
+Creación de tipos de membresía con precio y duración, configuración de las actividades que incluye cada tipo (con su límite de inscripciones) y de los beneficios informativos. Asignación y renovación de membresías con cálculo automático de la fecha de vencimiento.
 
-Permitirá crear y organizar las clases ofrecidas por el gimnasio, definir horarios y capacidad, asignar entrenadores y gestionar la inscripción de los clientes.
+### Gestión de actividades
+
+Catálogo de actividades y espacios del gimnasio, programación de actividades por día y horario con su espacio y entrenador, inscripción y cancelación por parte de los clientes, y consulta de inscritos.
 
 ### Gestión de entrenadores
 
-Permitirá registrar y consultar la información de los entrenadores, así como asignarlos a las diferentes clases y consultar sus horarios.
+Registro y consulta de entrenadores, definición de su horario fijo y asignación a las actividades programadas.
 
-### Dashboard y reportes
+### Panel de control
 
-El sistema contará con un panel de control que proporcionará una visión general de la operación del gimnasio, incluyendo información sobre clientes activos, membresías activas y vencidas, membresías próximas a vencer y clases programadas.
+Visión general de la operación: clientes activos, membresías activas y vencidas, membresías próximas a vencer (según los días de aviso que configura el administrador) y actividades programadas.
 
 ### Autenticación y permisos
 
-Permitirá gestionar el acceso al sistema mediante cuatro roles:
+Acceso al sistema mediante correo electrónico y contraseña, con cuatro roles fijos. Cada usuario accede únicamente a las funcionalidades que permiten los permisos de su rol.
 
-- **Administrador**
-- **Personal del gimnasio**
-- **Entrenador**
-- **Cliente**
+### Notificaciones
 
-Cada tipo de usuario podrá acceder únicamente a las funcionalidades correspondientes a sus permisos.
+El sistema envía correos electrónicos para:
 
-### Base de datos y modelado
-
-Se diseñará una estructura de base de datos relacional para almacenar y organizar de forma segura la información relacionada con clientes, membresías, tipos de membresía, clases, inscripciones, entrenadores, usuarios y roles.
+- **Crear la contraseña:** al registrar un usuario, este recibe un enlace para definir su propia contraseña.
+- **Recuperar la contraseña:** el usuario recibe un código de un solo uso.
+- **Avisar el vencimiento:** el cliente recibe un aviso cuando su membresía entra en el período de días de aviso configurado. El Administrador y el Recepcionista consultan las membresías próximas a vencer desde el sistema.
 
 ---
 
@@ -59,50 +72,71 @@ Se diseñará una estructura de base de datos relacional para almacenar y organi
 
 ### Administrador
 
-Es el usuario encargado de administrar y supervisar la información general del gimnasio.
+Administra y supervisa la información general del gimnasio y parametriza el sistema. Tiene todas las capacidades del Recepcionista y, además, las funciones exclusivas de administración:
 
-Podrá:
+- Editar y desactivar clientes.
+- Parametrizar tipos de membresía, sus actividades incluidas y sus beneficios.
+- Gestionar actividades, espacios y la programación de actividades.
+- Editar entrenadores y cambiar su estado.
+- Consultar el panel de control y configurar los días de aviso de vencimiento.
+- Registrar usuarios de los cuatro roles.
+- Administrar roles y configurar los permisos de cada rol.
 
-- Administrar clientes.
-- Administrar membresías.
-- Gestionar clases.
-- Gestionar entrenadores.
-- Consultar el dashboard.
-- Administrar roles y permisos.
+### Recepcionista
 
-### Personal del gimnasio
+Realiza las actividades operativas y de atención del gimnasio:
 
-Es el usuario encargado de realizar las actividades operativas del gimnasio mediante el sistema.
-
-Podrá, según los permisos asignados:
-
-- Registrar y consultar clientes.
-- Gestionar información de membresías.
-- Consultar y gestionar clases.
-- Consultar información de entrenadores.
+- Registrar, consultar y editar clientes.
+- Consultar el catálogo de membresías, asignar y renovar membresías.
+- Consultar las actividades programadas, sus inscritos y entrenadores.
+- Registrar y consultar entrenadores y definir su horario fijo.
 
 ### Entrenador
 
-Es el usuario encargado de dirigir las clases que le sean asignadas.
+Dirige las actividades programadas que se le asignan:
 
-Podrá:
-
-- Iniciar sesión.
-- Consultar las clases que tiene asignadas.
-- Consultar sus horarios.
-- Consultar la información de las clases correspondientes.
+- Consultar las actividades que tiene asignadas y sus horarios.
+- Consultar la información de esas actividades.
 
 ### Cliente
 
-Es el usuario que utiliza los servicios del gimnasio y tendrá acceso al sistema mediante una cuenta personal.
+Utiliza los servicios del gimnasio mediante una cuenta personal:
 
-Podrá:
-
-- Iniciar sesión.
 - Consultar su información personal.
-- Consultar su membresía.
-- Consultar el estado y vencimiento de su membresía.
-- Consultar las clases disponibles.
-- Inscribirse en clases.
-- Cancelar sus propias inscripciones.
-- Consultar las clases en las que está inscrito.
+- Consultar su membresía, las actividades y beneficios que incluye, sus límites, su estado y su vencimiento.
+- Consultar las actividades programadas disponibles.
+- Inscribirse en las actividades incluidas en su membresía y cancelar sus inscripciones.
+- Consultar las actividades en las que está inscrito.
+
+---
+
+## Estructura del repositorio
+
+```
+├── backend/             Microservicios Spring Boot (uno por carpeta)
+├── frontend/
+│   ├── web/
+│   └── movil/
+├── database/            Script de la base de datos (schema.sql)
+└── docs/
+    ├── 01-epicas-historias/
+    ├── 02-requerimientos/
+    ├── 03-uml/
+    ├── 04-base-de-datos/
+    ├── 05-mockups/
+    ├── 06-arquitectura/
+    └── assets/          Diagramas, imágenes y capturas
+```
+
+---
+
+## Documentación
+
+| Documento | Contenido |
+| --- | --- |
+| [Épicas e historias de usuario](docs/01-epicas-historias/) | Usuarios del sistema, épicas e historias de usuario con sus criterios. |
+| [Requerimientos](docs/02-requerimientos/) | Requerimientos funcionales y no funcionales, reglas de negocio y restricciones. |
+| [UML](docs/03-uml/) | Diagramas de casos de uso, clases, secuencia y actividades. |
+| [Base de datos](docs/04-base-de-datos/) | Modelo conceptual, lógico y físico. |
+| [Mockups](docs/05-mockups/) | Navegación, diseño de pantallas web y móvil, componentes y flujos. |
+| [Arquitectura](docs/06-arquitectura/) | Arquitectura de microservicios. |
