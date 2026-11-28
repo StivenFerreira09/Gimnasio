@@ -7,7 +7,7 @@ Este documento describe cómo se organiza el backend del Sistema de Gestión de 
 | Aspecto | Decisión |
 | --- | --- |
 | Estilo | Microservicios: un microservicio por dominio funcional (RES-13) |
-| Tecnología del backend | Java 21 y Spring Boot 3 |
+| Tecnología del backend | Java 25 y Spring Boot 4 |
 | Punto de entrada | API Gateway (Spring Cloud Gateway): el frontend web y móvil usa una sola URL |
 | Ubicación de los servicios | URLs fijas: cada microservicio escucha en un puerto conocido |
 | Comunicación | REST con JSON sobre HTTP, síncrona |
