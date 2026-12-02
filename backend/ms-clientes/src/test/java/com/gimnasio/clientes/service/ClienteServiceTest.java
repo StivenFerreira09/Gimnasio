@@ -1,0 +1,44 @@
+package com.gimnasio.clientes.service;
+
+import com.gimnasio.clientes.client.AutenticacionClient;
+import com.gimnasio.clientes.dto.*;
+import com.gimnasio.clientes.repository.ClienteRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.web.server.ResponseStatusException;
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class ClienteServiceTest {
+    private final ClienteRepository repo=mock(ClienteRepository.class);
+    private final AutenticacionClient auth=mock(AutenticacionClient.class);
+    private final ClienteService servicio=new ClienteService(repo,auth);
+    @Test void listaVacia() {
+        when(repo.listar()).thenReturn(List.of());
+        assertTrue(servicio.listar().resultados().isEmpty());
+    }
+    @Test void documentoOCorreoDuplicado() {
+        var d=new DatosUsuario("Prueba","1001","prueba@example.test",null);
+        when(repo.duplicados(d.correo(),d.documento(),null)).thenReturn(1L);
+        assertEquals(409,assertThrows(ResponseStatusException.class,()->servicio.registrar(d,"test")).getStatusCode().value());
+        verifyNoInteractions(auth);
+    }
+    @Test void consultaInexistente() {
+        when(repo.ficha(999L)).thenReturn(Optional.empty());
+        assertEquals(404,assertThrows(ResponseStatusException.class,()->servicio.consultar(999L)).getStatusCode().value());
+    }
+    @Test void registroDelegaEnAutenticacion() {
+        var d=new DatosUsuario("Prueba","1001","prueba@example.test",null);
+        var ficha=mock(ClienteRepository.Ficha.class);
+        when(ficha.getIdUsuario()).thenReturn(10L);
+        when(auth.crear(d,"Cliente","test")).thenReturn(10L);
+        when(repo.ficha(10L)).thenReturn(Optional.of(ficha));
+        assertEquals(10L,servicio.registrar(d,"test").idUsuario());
+        verify(auth).crear(d,"Cliente","test");
+    }
+    @Test void cambioSinConfirmacion() {
+        when(repo.ficha(1L)).thenReturn(Optional.of(mock(ClienteRepository.Ficha.class)));
+        assertEquals(400,assertThrows(ResponseStatusException.class,()->servicio.estado(1L,new CambioEstado(CambioEstado.Estado.Inactivo,false),"test")).getStatusCode().value());
+        verifyNoInteractions(auth);
+    }
+}
