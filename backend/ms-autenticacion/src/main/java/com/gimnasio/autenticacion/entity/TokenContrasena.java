@@ -1,118 +1,140 @@
 package com.gimnasio.autenticacion.entity;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
-import java.time.LocalDateTime;
-
-// Tabla token_contrasena: enlace de creación o código de recuperación
+// Entidad de la tabla token_contrasena
+// Guarda los enlaces de creación y los códigos de recuperación
 @Entity
 @Table(name = "token_contrasena")
 public class TokenContrasena {
 
-    public static final int MAX_INTENTOS = 3;
-
+    // Llave primaria; MySQL la genera con AUTO_INCREMENT
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_token")
-    private Long id;
+    private Long idToken;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne // Relación muchos a uno
     @JoinColumn(name = "id_usuario", nullable = false)
     private Usuario usuario;
 
+    // Tipo de token (Creacion o Recuperacion), guardado como texto
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo", nullable = false)
     private TipoToken tipo;
 
-    @Column(name = "token_hash", nullable = false, length = 255)
+    // Hash SHA-256 del token; el token real solo viaja en el correo
+    @Column(name = "token_hash", length = 255, nullable = false)
     private String tokenHash;
 
+    // Fecha y hora en que el token deja de ser válido
     @Column(name = "fecha_expiracion", nullable = false)
     private LocalDateTime fechaExpiracion;
 
+    // Intentos fallidos con un código de recuperación
     @Column(name = "intentos_fallidos", nullable = false)
-    private int intentosFallidos = 0;
+    private Integer intentosFallidos;
 
+    // Fecha en que se usó el token; null mientras no se haya usado
     @Column(name = "fecha_uso")
     private LocalDateTime fechaUso;
 
+    // Fecha en que se generó el token
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
 
-    protected TokenContrasena() {
+    // Constructor vacío: lo necesita JPA para crear el objeto
+    public TokenContrasena() {
     }
 
-    public TokenContrasena(Usuario usuario, TipoToken tipo, String tokenHash, LocalDateTime fechaExpiracion) {
+    // Constructor con todos los campos
+    public TokenContrasena(Long idToken, Usuario usuario, TipoToken tipo, String tokenHash,
+            LocalDateTime fechaExpiracion, Integer intentosFallidos, LocalDateTime fechaUso,
+            LocalDateTime fechaCreacion) {
+        this.idToken = idToken;
         this.usuario = usuario;
         this.tipo = tipo;
         this.tokenHash = tokenHash;
         this.fechaExpiracion = fechaExpiracion;
+        this.intentosFallidos = intentosFallidos;
+        this.fechaUso = fechaUso;
+        this.fechaCreacion = fechaCreacion;
     }
 
-    @PrePersist
-    void alCrear() {
-        if (fechaCreacion == null) {
-            fechaCreacion = LocalDateTime.now();
-        }
+    // Getters y setters
+
+    public Long getIdToken() {
+        return idToken;
     }
 
-    // Sin usar, sin vencer y, si es de recuperación, con menos de 3 intentos
-    public boolean esValido(LocalDateTime ahora) {
-        boolean intentosDisponibles = tipo != TipoToken.Recuperacion || intentosFallidos < MAX_INTENTOS;
-        return fechaUso == null && fechaExpiracion.isAfter(ahora) && intentosDisponibles;
-    }
-
-    public void marcarUsado(LocalDateTime ahora) {
-        this.fechaUso = ahora;
-    }
-
-    // Suma un intento fallido. Al llegar a 3 el código deja de ser válido
-    public void registrarIntentoFallido() {
-        if (intentosFallidos < MAX_INTENTOS) {
-            intentosFallidos++;
-        }
-    }
-
-    public Long getId() {
-        return id;
+    public void setIdToken(Long idToken) {
+        this.idToken = idToken;
     }
 
     public Usuario getUsuario() {
         return usuario;
     }
 
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
+    }
+
     public TipoToken getTipo() {
         return tipo;
+    }
+
+    public void setTipo(TipoToken tipo) {
+        this.tipo = tipo;
     }
 
     public String getTokenHash() {
         return tokenHash;
     }
 
+    public void setTokenHash(String tokenHash) {
+        this.tokenHash = tokenHash;
+    }
+
     public LocalDateTime getFechaExpiracion() {
         return fechaExpiracion;
     }
 
-    public int getIntentosFallidos() {
+    public void setFechaExpiracion(LocalDateTime fechaExpiracion) {
+        this.fechaExpiracion = fechaExpiracion;
+    }
+
+    public Integer getIntentosFallidos() {
         return intentosFallidos;
+    }
+
+    public void setIntentosFallidos(Integer intentosFallidos) {
+        this.intentosFallidos = intentosFallidos;
     }
 
     public LocalDateTime getFechaUso() {
         return fechaUso;
     }
 
+    public void setFechaUso(LocalDateTime fechaUso) {
+        this.fechaUso = fechaUso;
+    }
+
     public LocalDateTime getFechaCreacion() {
         return fechaCreacion;
+    }
+
+    public void setFechaCreacion(LocalDateTime fechaCreacion) {
+        this.fechaCreacion = fechaCreacion;
     }
 }

@@ -1,7 +1,13 @@
 package com.gimnasio.autenticacion.service;
 
+import java.time.LocalDateTime;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.gimnasio.autenticacion.dto.CrearUsuarioRequest;
 import com.gimnasio.autenticacion.dto.UsuarioCreadoResponse;
+import com.gimnasio.autenticacion.entity.EstadoUsuario;
 import com.gimnasio.autenticacion.entity.Rol;
 import com.gimnasio.autenticacion.entity.TipoToken;
 import com.gimnasio.autenticacion.entity.TokenContrasena;
@@ -10,63 +16,72 @@ import com.gimnasio.autenticacion.exception.DatoDuplicadoException;
 import com.gimnasio.autenticacion.repository.RolRepository;
 import com.gimnasio.autenticacion.repository.TokenContrasenaRepository;
 import com.gimnasio.autenticacion.repository.UsuarioRepository;
-import com.gimnasio.autenticacion.security.GeneradorToken;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
 
 @Service
 public class UsuarioService {
 
-    private static final int HORAS_VIGENCIA_ENLACE = 24;
+    // inyecto las dependencias que necesita el servicio
+    private UsuarioRepository usuarioRepository;
+    private RolRepository rolRepository;
+    private TokenContrasenaRepository tokenContrasenaRepository;
+    private TokenService tokenService;
 
-    private final UsuarioRepository usuarioRepository;
-    private final RolRepository rolRepository;
-    private final TokenContrasenaRepository tokenRepository;
-    private final GeneradorToken generadorToken;
-
-    public UsuarioService(UsuarioRepository usuarioRepository,
-            RolRepository rolRepository,
-            TokenContrasenaRepository tokenRepository,
-            GeneradorToken generadorToken) {
+    public UsuarioService(UsuarioRepository usuarioRepository, RolRepository rolRepository,
+            TokenContrasenaRepository tokenContrasenaRepository, TokenService tokenService) {
         this.usuarioRepository = usuarioRepository;
         this.rolRepository = rolRepository;
-        this.tokenRepository = tokenRepository;
-        this.generadorToken = generadorToken;
+        this.tokenContrasenaRepository = tokenContrasenaRepository;
+        this.tokenService = tokenService;
     }
 
-    @Transactional
-    public UsuarioCreadoResponse crear(CrearUsuarioRequest request) {
-        String correo = request.correo().trim().toLowerCase();
-        String documento = request.documento().trim();
+    // Crea un usuario sin contraseña y su enlace para crearla
+    @Transactional // si algo falla, no se guarda nada
+    public UsuarioCreadoResponse crear(CrearUsuarioRequest datos) {
+        // Se quitan espacios y el correo se pasa a minúsculas
+        String correo = datos.getCorreo().trim().toLowerCase();
+        String documento = datos.getDocumento().trim();
 
-        // 1. Correo y documento únicos
+        // 1. El correo y el documento no pueden repetirse
         if (usuarioRepository.existsByCorreo(correo)) {
-            throw DatoDuplicadoException.correo();
+            throw new DatoDuplicadoException("correo");
         }
         if (usuarioRepository.existsByDocumento(documento)) {
-            throw DatoDuplicadoException.documento();
+            throw new DatoDuplicadoException("documento");
         }
 
-        // 2. Buscar el rol
-        Rol rol = rolRepository.findByNombre(request.rol())
-                .orElseThrow(() -> new IllegalStateException(
-                        "El rol " + request.rol() + " no existe. Revisa los datos semilla."));
+        // 2. Se busca el rol en la base
+        Rol rol = rolRepository.findByNombre(datos.getRol())
+                .orElseThrow(() -> new RuntimeException(
+                        "El rol " + datos.getRol() + " no existe en la base de datos"));
 
-        // 3. Crear el usuario sin contraseña
-        Usuario usuario = new Usuario(rol, correo, request.nombre().trim(), documento, request.telefono());
-        usuarioRepository.save(usuario);
+        // 3. Se crea el usuario. La contraseña queda en null hasta que el usuario la
+        // cree
+        Usuario usuario = new Usuario();
+        usuario.setRol(rol);
+        usuario.setCorreo(correo);
+        usuario.setNombre(datos.getNombre().trim());
+        usuario.setDocumento(documento);
+        usuario.setTelefono(datos.getTelefono());
+        usuario.setEstado(EstadoUsuario.Activo);
+        Usuario usuarioGuardado = usuarioRepository.save(usuario);
 
-        // 4. Generar el enlace de creación de contraseña
-        String token = generadorToken.generarToken();
-        TokenContrasena tokenContrasena = new TokenContrasena(
-                usuario,
-                TipoToken.Creacion,
-                generadorToken.hash(token),
-                LocalDateTime.now().plusHours(HORAS_VIGENCIA_ENLACE));
-        tokenRepository.save(tokenContrasena);
+        // 4. Se genera el token del enlace
+        String token = tokenService.generarToken();
 
-        return UsuarioCreadoResponse.desde(usuario);
+        TokenContrasena tokenContrasena = new TokenContrasena();
+        tokenContrasena.setUsuario(usuarioGuardado);
+        tokenContrasena.setTipo(TipoToken.Creacion);
+        tokenContrasena.setTokenHash(tokenService.generarHash(token));
+        tokenContrasena.setIntentosFallidos(0);
+        tokenContrasena.setFechaCreacion(LocalDateTime.now());
+        tokenContrasena.setFechaExpiracion(LocalDateTime.now().plusHours(24));
+        tokenContrasenaRepository.save(tokenContrasena);
+
+        // 5. PENDIENTE: enviar el token a ms-notificaciones para que llegue al correo.
+        // El token nunca se devuelve en la respuesta.
+
+        // 6. Se arma la respuesta con los datos del usuario creado
+        return new UsuarioCreadoResponse(usuarioGuardado.getIdUsuario(), usuarioGuardado.getCorreo(),
+                rol.getNombre());
     }
 }

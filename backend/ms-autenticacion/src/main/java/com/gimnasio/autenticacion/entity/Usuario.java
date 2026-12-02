@@ -4,7 +4,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -12,61 +11,73 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-// Tabla usuario: cuenta de acceso y datos personales de cualquier rol
+// Entidad de la tabla usuario
+// Guarda la cuenta con la que se inicia sesión
 @Entity
 @Table(name = "usuario")
 public class Usuario {
 
+    // Llave primaria; MySQL la genera con AUTO_INCREMENT
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_usuario")
-    private Long id;
+    private Long idUsuario;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne // Relación muchos a uno
     @JoinColumn(name = "id_rol", nullable = false)
     private Rol rol;
 
-    @Column(name = "correo", nullable = false, unique = true, length = 150)
+    // Correo único y obligatorio
+    @Column(name = "correo", length = 150, nullable = false, unique = true)
     private String correo;
 
+    // Hash de la contraseña
+    // Queda en null hasta que el usuario la crea desde el enlace
     @Column(name = "contrasena", length = 255)
     private String contrasena;
 
-    @Column(name = "nombre", nullable = false, length = 150)
+    // Nombre completo del usuario
+    @Column(name = "nombre", length = 150, nullable = false)
     private String nombre;
 
-    @Column(name = "documento", nullable = false, unique = true, length = 20)
+    // Documento único entre todos los usuarios
+    @Column(name = "documento", length = 20, nullable = false, unique = true)
     private String documento;
 
+    // Teléfono opcional
     @Column(name = "telefono", length = 20)
     private String telefono;
 
+    // Estado de la cuenta (Activo o Inactivo), guardado como texto
     @Enumerated(EnumType.STRING)
     @Column(name = "estado", nullable = false)
-    private EstadoUsuario estado = EstadoUsuario.Activo;
+    private EstadoUsuario estado;
 
-    protected Usuario() {
+    // Constructor vacío: lo necesita JPA para crear el objeto
+    public Usuario() {
     }
 
-    // Usuario nuevo sin contraseña:
-    public Usuario(Rol rol, String correo, String nombre, String documento, String telefono) {
+    // Constructor con todos los campos
+    public Usuario(Long idUsuario, Rol rol, String correo, String contrasena, String nombre,
+            String documento, String telefono, EstadoUsuario estado) {
+        this.idUsuario = idUsuario;
         this.rol = rol;
         this.correo = correo;
+        this.contrasena = contrasena;
         this.nombre = nombre;
         this.documento = documento;
         this.telefono = telefono;
+        this.estado = estado;
     }
 
-    public boolean estaActivo() {
-        return estado == EstadoUsuario.Activo;
+    // Getters y setters
+
+    public Long getIdUsuario() {
+        return idUsuario;
     }
 
-    public boolean tieneContrasena() {
-        return contrasena != null;
-    }
-
-    public Long getId() {
-        return id;
+    public void setIdUsuario(Long idUsuario) {
+        this.idUsuario = idUsuario;
     }
 
     public Rol getRol() {
@@ -89,8 +100,8 @@ public class Usuario {
         return contrasena;
     }
 
-    public void setContrasena(String contrasenaHash) {
-        this.contrasena = contrasenaHash;
+    public void setContrasena(String contrasena) {
+        this.contrasena = contrasena;
     }
 
     public String getNombre() {

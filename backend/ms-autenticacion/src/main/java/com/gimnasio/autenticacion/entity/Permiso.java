@@ -7,31 +7,45 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-@Entity 
+// Entidad de la tabla permiso
+// Cada permiso es una acción del sistema
+@Entity
 @Table(name = "permiso")
 public class Permiso {
 
+    // Llave primaria; MySQL la genera con AUTO_INCREMENT
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_permiso")
-    private Long id;
+    private Long idPermiso;
 
-    @Column(name = "nombre", nullable = false, unique = true, length = 100)
+    // Nombre único del permiso; es el que viajará en el JWT
+    @Column(name = "nombre", length = 100, nullable = false, unique = true)
     private String nombre;
 
+    // Descripción opcional del permiso
     @Column(name = "descripcion", length = 255)
     private String descripcion;
 
-    protected Permiso() {
+    // Constructor vacío: lo necesita JPA para crear el objeto
+    public Permiso() {
     }
 
-    public Permiso(String nombre, String descripcion) {
+    // Constructor con todos los campos
+    public Permiso(Long idPermiso, String nombre, String descripcion) {
+        this.idPermiso = idPermiso;
         this.nombre = nombre;
         this.descripcion = descripcion;
     }
 
-    public Long getId() {
-        return id;
+    // Getters y setters
+
+    public Long getIdPermiso() {
+        return idPermiso;
+    }
+
+    public void setIdPermiso(Long idPermiso) {
+        this.idPermiso = idPermiso;
     }
 
     public String getNombre() {
