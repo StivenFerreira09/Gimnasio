@@ -135,4 +135,46 @@ public class GlobalExceptionHandler {
                                 .status(HttpStatus.FORBIDDEN)
                                 .body(respuestaConError);
         }
+
+        // Error 404: el correo no corresponde a ninguna cuenta
+        @ExceptionHandler(IdentidadNoVerificadaException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarIdentidadNoVerificada(IdentidadNoVerificadaException ex) {
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "IDENTIDAD_NO_VERIFICADA",
+                                ex.getMessage(),
+                                new HashMap<>());
+
+                return ResponseEntity
+                                .status(HttpStatus.NOT_FOUND)
+                                .body(respuestaConError);
+        }
+
+        // Error 400: no hay un código vigente
+        @ExceptionHandler(CodigoInvalidoException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarCodigoInvalido(CodigoInvalidoException ex) {
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "CODIGO_INVALIDO",
+                                ex.getMessage(),
+                                new HashMap<>());
+
+                return ResponseEntity
+                                .status(HttpStatus.BAD_REQUEST)
+                                .body(respuestaConError);
+        }
+
+        // Error 400: el código no coincide, pero aún quedan intentos
+        @ExceptionHandler(CodigoIncorrectoException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarCodigoIncorrecto(CodigoIncorrectoException ex) {
+                Map<String, String> detalles = new HashMap<>();
+                detalles.put("codigo", ex.getMessage());
+
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "CODIGO_INCORRECTO",
+                                ex.getMessage(),
+                                detalles);
+
+                return ResponseEntity
+                                .status(HttpStatus.BAD_REQUEST)
+                                .body(respuestaConError);
+        }
 }
