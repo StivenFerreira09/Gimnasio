@@ -16,38 +16,96 @@ import com.gimnasio.autenticacion.dto.ApiResponse;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // Error 400: algún campo del Request no cumple sus validaciones
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiResponse<Void>> manejarErroresDeValidacion(MethodArgumentNotValidException ex) {
-        // Se arma la lista de errores: campo -> mensaje
-        Map<String, String> listaDeErrores = new HashMap<>();
-        for (FieldError error : ex.getBindingResult().getFieldErrors()) {
-            listaDeErrores.put(error.getField(), error.getDefaultMessage());
+        // Error 400: algún campo del Request no cumple sus validaciones
+        @ExceptionHandler(MethodArgumentNotValidException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarErroresDeValidacion(MethodArgumentNotValidException ex) {
+                // Se arma la lista de errores: campo -> mensaje
+                Map<String, String> listaDeErrores = new HashMap<>();
+                for (FieldError error : ex.getBindingResult().getFieldErrors()) {
+                        listaDeErrores.put(error.getField(), error.getDefaultMessage());
+                }
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "USUARIO_DATOS_INVALIDOS",
+                                "No se pudo crear el usuario debido a campos incorrectos.",
+                                listaDeErrores);
+
+                return ResponseEntity
+                                .status(HttpStatus.BAD_REQUEST)
+                                .body(respuestaConError);
         }
-        ApiResponse<Void> respuestaConError = new ApiResponse<>(
-                "USUARIO_DATOS_INVALIDOS",
-                "No se pudo crear el usuario debido a campos incorrectos.",
-                listaDeErrores);
 
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(respuestaConError);
-    }
+        // Error 409: el correo o el documento ya están registrados
+        @ExceptionHandler(DatoDuplicadoException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarDatoDuplicado(DatoDuplicadoException ex) {
+                // En los detalles va el campo repetido con su mensaje
+                Map<String, String> detalles = new HashMap<>();
+                detalles.put(ex.getCampo(), ex.getMessage());
 
-    // Error 409: el correo o el documento ya están registrados
-    @ExceptionHandler(DatoDuplicadoException.class)
-    public ResponseEntity<ApiResponse<Void>> manejarDatoDuplicado(DatoDuplicadoException ex) {
-        // En los detalles va el campo repetido con su mensaje
-        Map<String, String> detalles = new HashMap<>();
-        detalles.put(ex.getCampo(), ex.getMessage());
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "DATO_DUPLICADO",
+                                ex.getMessage(),
+                                detalles);
 
-        ApiResponse<Void> respuestaConError = new ApiResponse<>(
-                "DATO_DUPLICADO",
-                ex.getMessage(),
-                detalles);
+                return ResponseEntity
+                                .status(HttpStatus.CONFLICT)
+                                .body(respuestaConError);
+        }
 
-        return ResponseEntity
-                .status(HttpStatus.CONFLICT)
-                .body(respuestaConError);
-    }
+        // Error 400: se pidió un rol que esta operación no permite
+        @ExceptionHandler(RolNoPermitidoException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarRolNoPermitido(RolNoPermitidoException ex) {
+                Map<String, String> detalles = new HashMap<>();
+                detalles.put("rol", ex.getMessage());
+
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "ROL_NO_PERMITIDO",
+                                ex.getMessage(),
+                                detalles);
+
+                return ResponseEntity
+                                .status(HttpStatus.BAD_REQUEST)
+                                .body(respuestaConError);
+        }
+
+        // Error 404: no existe un usuario con ese id
+        @ExceptionHandler(UsuarioNoEncontradoException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarUsuarioNoEncontrado(UsuarioNoEncontradoException ex) {
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "USUARIO_NO_ENCONTRADO",
+                                ex.getMessage(),
+                                new HashMap<>());
+
+                return ResponseEntity
+                                .status(HttpStatus.NOT_FOUND)
+                                .body(respuestaConError);
+        }
+
+        // Error 400: el enlace no existe, ya se usó o venció
+        @ExceptionHandler(EnlaceInvalidoException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarEnlaceInvalido(EnlaceInvalidoException ex) {
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "ENLACE_INVALIDO",
+                                ex.getMessage(),
+                                new HashMap<>());
+
+                return ResponseEntity
+                                .status(HttpStatus.BAD_REQUEST)
+                                .body(respuestaConError);
+        }
+
+        // Error 400: la contraseña y su confirmación no coinciden
+        @ExceptionHandler(ContrasenasNoCoincidenException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarContrasenasNoCoinciden(ContrasenasNoCoincidenException ex) {
+                Map<String, String> detalles = new HashMap<>();
+                detalles.put("confirmacion", ex.getMessage());
+
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "CONTRASENAS_NO_COINCIDEN",
+                                ex.getMessage(),
+                                detalles);
+
+                return ResponseEntity
+                                .status(HttpStatus.BAD_REQUEST)
+                                .body(respuestaConError);
+        }
 }
