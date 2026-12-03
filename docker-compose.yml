@@ -1,0 +1,16 @@
+# Base de datos MySQL del proyecto. Se levanta con: docker compose up -d
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-gimnasio
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}   # se toma del archivo .env
+    ports:
+      - "3309:3306"                         # puerto 3309 del equipo -> 3306 del contenedor
+    volumes:
+      - mysql-gimnasio-data:/var/lib/mysql  # los datos sobreviven aunque se borre el contenedor
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro  # crea la base la primera vez
+
+volumes:
+  mysql-gimnasio-data:
+    name: mysql-gimnasio-data   # reutiliza el volumen que ya existe
