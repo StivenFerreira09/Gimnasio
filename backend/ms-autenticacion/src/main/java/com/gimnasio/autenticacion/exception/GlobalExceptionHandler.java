@@ -9,12 +9,23 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.gimnasio.autenticacion.dto.ApiResponse;
 
 // Maneja los errores de todos los controladores en un solo lugar
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+        // Logger para registrar en consola los errores inesperados (500)
+        private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
         // Error 400: algún campo del Request no cumple sus validaciones
         @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -176,5 +187,79 @@ public class GlobalExceptionHandler {
                 return ResponseEntity
                                 .status(HttpStatus.BAD_REQUEST)
                                 .body(respuestaConError);
+        }
+
+        // Error 400: el JSON está mal escrito o trae un valor imposible
+        @ExceptionHandler(HttpMessageNotReadableException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarJsonInvalido(HttpMessageNotReadableException ex) {
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "JSON_INVALIDO",
+                                "El cuerpo de la petición no es válido.",
+                                new HashMap<>());
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(respuestaConError);
+        }
+
+        // Error 400: un dato de la URL no tiene el tipo correcto
+        @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarTipoInvalido(MethodArgumentTypeMismatchException ex) {
+                Map<String, String> detalles = new HashMap<>();
+                detalles.put(ex.getName(), "El valor no tiene el formato esperado");
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "PARAMETRO_INVALIDO",
+                                "Un dato de la ruta no tiene el formato esperado.",
+                                detalles);
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(respuestaConError);
+        }
+
+        // Error 403: el usuario no tiene el permiso que exige la operación
+        @ExceptionHandler(AccessDeniedException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarAccesoDenegado(AccessDeniedException ex) {
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "ACCESO_DENEGADO",
+                                "No tiene permiso para realizar esta operación.",
+                                new HashMap<>());
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(respuestaConError);
+        }
+
+        // Error 404: la ruta no existe
+        @ExceptionHandler(NoResourceFoundException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarRutaNoEncontrada(NoResourceFoundException ex) {
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "RUTA_NO_ENCONTRADA",
+                                "La ruta solicitada no existe.",
+                                new HashMap<>());
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(respuestaConError);
+        }
+
+        // Error 405: la ruta existe, pero no con ese método
+        @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarMetodoNoPermitido(HttpRequestMethodNotSupportedException ex) {
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "METODO_NO_PERMITIDO",
+                                "El método " + ex.getMethod() + " no está permitido en esta ruta.",
+                                new HashMap<>());
+                return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(respuestaConError);
+        }
+
+        // Error 409: la base rechazó el registro por una restricción
+        @ExceptionHandler(DataIntegrityViolationException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarIntegridad(DataIntegrityViolationException ex) {
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "CONFLICTO_DE_DATOS",
+                                "El registro entra en conflicto con datos existentes.",
+                                new HashMap<>());
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(respuestaConError);
+        }
+
+        // Error 500: cualquier otro error. Se registra completo en la consola,
+        // pero al cliente no se le muestran detalles internos
+        @ExceptionHandler(Exception.class)
+        public ResponseEntity<ApiResponse<Void>> manejarErrorInesperado(Exception ex) {
+                log.error("Error inesperado", ex);
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "ERROR_INTERNO",
+                                "Ocurrió un error interno. Intente de nuevo más tarde.",
+                                new HashMap<>());
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(respuestaConError);
         }
 }
