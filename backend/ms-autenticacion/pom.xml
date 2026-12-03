@@ -31,10 +31,15 @@
 		<java.version>25</java.version>
 	</properties>
 	<dependencies>
-		<!-- BCrypt para guardar las contraseñas con hash seguro -->
+		<!-- Spring Security: protege los endpoints. Incluye BCrypt para las contraseñas -->
 		<dependency>
-			<groupId>org.springframework.security</groupId>
-			<artifactId>spring-security-crypto</artifactId>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+		<!-- Generar y validar tokens JWT (incluye la librería Nimbus) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

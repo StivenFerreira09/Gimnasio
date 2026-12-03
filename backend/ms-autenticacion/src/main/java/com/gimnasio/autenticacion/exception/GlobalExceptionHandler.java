@@ -108,4 +108,31 @@ public class GlobalExceptionHandler {
                                 .status(HttpStatus.BAD_REQUEST)
                                 .body(respuestaConError);
         }
+
+        // Error 401: correo o contraseña incorrectos, o el usuario aún no creó su
+        // contraseña
+        @ExceptionHandler(CredencialesInvalidasException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarCredencialesInvalidas(CredencialesInvalidasException ex) {
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "CREDENCIALES_INVALIDAS",
+                                ex.getMessage(),
+                                new HashMap<>());
+
+                return ResponseEntity
+                                .status(HttpStatus.UNAUTHORIZED)
+                                .body(respuestaConError);
+        }
+
+        // Error 403: la cuenta está inactiva
+        @ExceptionHandler(UsuarioInactivoException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarUsuarioInactivo(UsuarioInactivoException ex) {
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "USUARIO_INACTIVO",
+                                ex.getMessage(),
+                                new HashMap<>());
+
+                return ResponseEntity
+                                .status(HttpStatus.FORBIDDEN)
+                                .body(respuestaConError);
+        }
 }
