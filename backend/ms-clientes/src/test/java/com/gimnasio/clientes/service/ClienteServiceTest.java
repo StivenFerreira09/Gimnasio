@@ -41,4 +41,20 @@ class ClienteServiceTest {
         assertEquals(400,assertThrows(ResponseStatusException.class,()->servicio.estado(1L,new CambioEstado(CambioEstado.Estado.Inactivo,false),"test")).getStatusCode().value());
         verifyNoInteractions(auth);
     }
+    @Test void edicionDelegaEnAutenticacion() {
+        var d=new DatosUsuario("Prueba","1001","prueba@example.test",null);
+        var ficha=mock(ClienteRepository.Ficha.class);
+        when(ficha.getIdUsuario()).thenReturn(10L);
+        when(repo.ficha(10L)).thenReturn(Optional.of(ficha));
+        assertEquals(10L,servicio.editar(10L,d,"test").idUsuario());
+        verify(auth).editar(10L,d,"test");
+    }
+    @Test void cambioConfirmadoDelegaEnAutenticacion() {
+        var ficha=mock(ClienteRepository.Ficha.class);
+        when(ficha.getIdUsuario()).thenReturn(10L);
+        when(repo.ficha(10L)).thenReturn(Optional.of(ficha));
+        var cambio=new CambioEstado(CambioEstado.Estado.Inactivo,true);
+        assertEquals(10L,servicio.estado(10L,cambio,"test").idUsuario());
+        verify(auth).estado(10L,cambio,"test");
+    }
 }

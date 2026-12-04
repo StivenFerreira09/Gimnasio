@@ -14,12 +14,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public class ClienteController {
      private final ClienteService service; private final Permisos permisos;
      public ClienteController(ClienteService service,Permisos permisos) { this.service=service;this.permisos=permisos; }
-     @Operation(summary="RF-01 Registrar cliente") @PostMapping("/") @ResponseStatus(HttpStatus.CREATED)
+     @Operation(summary="RF-01 Registrar cliente") @PostMapping({"", "/"}) @ResponseStatus(HttpStatus.CREATED)
      @PreAuthorize("hasAuthority('CLIENTE_REGISTRAR')")
      public ApiResponse<FichaUsuario> registrar(@Valid @RequestBody DatosUsuario datos,@io.swagger.v3.oas.annotations.Parameter(hidden=true) @AuthenticationPrincipal Jwt jwt) {
          permisos.exigir(jwt,"CLIENTE_REGISTRAR","Administrador","Recepcionista"); return new ApiResponse<>(service.registrar(datos,jwt.getTokenValue()));
      }
-     @Operation(summary="RF-02 Listar clientes") @GetMapping("/")
+     @Operation(summary="RF-02 Listar clientes") @GetMapping({"", "/"})
      @PreAuthorize("hasAuthority('CLIENTE_CONSULTAR')")
      public ApiResponse<ResultadoConsulta<FichaUsuario>> listar(@io.swagger.v3.oas.annotations.Parameter(hidden=true) @AuthenticationPrincipal Jwt jwt) {
          permisos.exigir(jwt,"CLIENTE_CONSULTAR","Administrador","Recepcionista"); return new ApiResponse<>(service.listar());
@@ -29,12 +29,12 @@ public class ClienteController {
      public ApiResponse<FichaUsuario> consultar(@PathVariable Long id,@io.swagger.v3.oas.annotations.Parameter(hidden=true) @AuthenticationPrincipal Jwt jwt) {
          permisos.exigir(jwt,"CLIENTE_CONSULTAR","Administrador","Recepcionista"); return new ApiResponse<>(service.consultar(id));
      }
-     @Operation(summary="RF-04 Editar cliente", description="Pendiente del contrato de autenticacion; devuelve 503 si no esta configurado.") @PutMapping("/{id}")
+     @Operation(summary="RF-04 Editar cliente", description="Actualiza los datos mediante ms-autenticacion.") @PutMapping("/{id}")
      @PreAuthorize("hasAuthority('CLIENTE_EDITAR')")
      public ApiResponse<FichaUsuario> editar(@PathVariable Long id,@Valid @RequestBody DatosUsuario datos,@io.swagger.v3.oas.annotations.Parameter(hidden=true) @AuthenticationPrincipal Jwt jwt) {
          permisos.exigir(jwt,"CLIENTE_EDITAR","Administrador","Recepcionista"); return new ApiResponse<>(service.editar(id,datos,jwt.getTokenValue()));
      }
-     @Operation(summary="RF-05 Activar o desactivar cliente", description="Pendiente del contrato de autenticacion; devuelve 503 si no esta configurado.") @PatchMapping("/{id}/estado")
+     @Operation(summary="RF-05 Activar o desactivar cliente", description="Requiere confirmacion; actualiza el estado mediante ms-autenticacion.") @PatchMapping("/{id}/estado")
      @PreAuthorize("hasAuthority('CLIENTE_CAMBIAR_ESTADO')")
      public ApiResponse<FichaUsuario> estado(@PathVariable Long id,@Valid @RequestBody CambioEstado datos,@io.swagger.v3.oas.annotations.Parameter(hidden=true) @AuthenticationPrincipal Jwt jwt) {
          permisos.exigir(jwt,"CLIENTE_CAMBIAR_ESTADO","Administrador"); return new ApiResponse<>(service.estado(id,datos,jwt.getTokenValue()));
