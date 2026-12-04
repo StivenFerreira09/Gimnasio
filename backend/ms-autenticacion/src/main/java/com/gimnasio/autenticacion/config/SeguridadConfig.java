@@ -23,9 +23,11 @@ public class SeguridadConfig {
                 // Sin sesión en el servidor: cada petición se identifica con su token
                 .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(rutas -> rutas
-                        // Rutas públicas: el usuario aún no tiene token 
-                        // /error es la ruta interna de Spring para responder errores
-                        .requestMatchers("/login", "/contrasena/**", "/error").permitAll()
+                        // Rutas públicas: el usuario aún no tiene token
+                        // Las de Swagger son para ver y probar la documentación de la API
+                        .requestMatchers("/login", "/contrasena/**", "/error",
+                                "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**")
+                        .permitAll()
                         // Todo lo demás exige un token válido, incluido /internal/**
                         .anyRequest().authenticated())
                 // Los tokens se validan con el JwtDecoder de JwtConfig
@@ -33,8 +35,10 @@ public class SeguridadConfig {
                 .build();
     }
 
-    // Le dice a Spring que los permisos del usuario están en el claim "permisos" del token,
-    // sin agregarles ningún prefijo. Así @PreAuthorize("hasAuthority('ROL_PERMISO_ADMINISTRAR')")
+    // Le dice a Spring que los permisos del usuario están en el claim "permisos"
+    // del token,
+    // sin agregarles ningún prefijo. Así
+    // @PreAuthorize("hasAuthority('ROL_PERMISO_ADMINISTRAR')")
     // compara directamente con los nombres de la tabla permiso
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {

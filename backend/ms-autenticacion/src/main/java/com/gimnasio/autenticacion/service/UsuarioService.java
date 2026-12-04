@@ -44,7 +44,7 @@ public class UsuarioService {
         this.permisoValidador = permisoValidador;
     }
 
-    // Crea un usuario sin contraseña y su enlace para crearla
+    // Crea un cliente o entrenador sin contraseña y su enlace para crearla
     // jwt: token del usuario que hace el registro
     @Transactional // si algo falla, no se guarda nada
     public UsuarioCreadoResponse crear(CrearUsuarioRequest datos, Jwt jwt) {
@@ -54,50 +54,21 @@ public class UsuarioService {
         // 0.1. Quien registra debe tener el permiso para ese rol
         exigirPermisoSegunRol(jwt, datos.getRol(), "CLIENTE_REGISTRAR", "ENTRENADOR_REGISTRAR");
 
-        // Se quitan espacios y el correo se pasa a minúsculas
-        String correo = datos.getCorreo().trim().toLowerCase();
-        String documento = datos.getDocumento().trim();
+        // Pasos 1 a 6: registrar el usuario
+        return registrar(datos);
+    }
 
-        // 1. El correo y el documento no pueden repetirse
-        if (usuarioRepository.existsByCorreo(correo)) {
-            throw new DatoDuplicadoException("correo");
+    // Crea un administrador o recepcionista sin contraseña y su enlace para crearla
+    // El permiso USUARIO_ADMINISTRATIVO_REGISTRAR se exige en el controlador
+    @Transactional // si algo falla, no se guarda nada
+    public UsuarioCreadoResponse crearAdministrativo(CrearUsuarioRequest datos) {
+        // 0. Por esta vía solo se crean Administradores y Recepcionistas
+        if (datos.getRol() != NombreRol.Administrador && datos.getRol() != NombreRol.Recepcionista) {
+            throw new RolNoPermitidoException(datos.getRol().toString());
         }
-        if (usuarioRepository.existsByDocumento(documento)) {
-            throw new DatoDuplicadoException("documento");
-        }
 
-        // 2. Se busca el rol en la base
-        Rol rol = rolRepository.findByNombre(datos.getRol())
-                .orElseThrow(() -> new RuntimeException(
-                        "El rol " + datos.getRol() + " no existe en la base de datos"));
-
-        // 3. Se crea el usuario
-        Usuario usuario = new Usuario();
-        usuario.setRol(rol);
-        usuario.setCorreo(correo);
-        usuario.setNombre(datos.getNombre().trim());
-        usuario.setDocumento(documento);
-        usuario.setTelefono(datos.getTelefono());
-        usuario.setEstado(EstadoUsuario.Activo);
-        Usuario usuarioGuardado = usuarioRepository.save(usuario);
-
-        // 4. Se genera el token del enlace
-        String token = tokenService.generarToken();
-
-        TokenContrasena tokenContrasena = new TokenContrasena();
-        tokenContrasena.setUsuario(usuarioGuardado);
-        tokenContrasena.setTipo(TipoToken.Creacion);
-        tokenContrasena.setTokenHash(tokenService.generarHash(token));
-        tokenContrasena.setIntentosFallidos(0);
-        tokenContrasena.setFechaCreacion(LocalDateTime.now());
-        tokenContrasena.setFechaExpiracion(LocalDateTime.now().plusHours(24));
-        tokenContrasenaRepository.save(tokenContrasena);
-
-        // 5. PENDIENTE: enviar el token a ms-notificaciones para que llegue al correo.
-
-        // 6. Se arma la respuesta con los datos del usuario creado
-        return new UsuarioCreadoResponse(usuarioGuardado.getIdUsuario(), usuarioGuardado.getCorreo(),
-                rol.getNombre());
+        // Pasos 1 a 6: registrar el usuario
+        return registrar(datos);
     }
 
     // Edita los datos personales de un cliente o entrenador
@@ -153,6 +124,55 @@ public class UsuarioService {
         Usuario usuarioGuardado = usuarioRepository.save(usuario);
 
         return convertirAResponse(usuarioGuardado);
+    }
+
+    // Registra el usuario: lo usan crear y crearAdministrativo después de validar
+    // el rol
+    private UsuarioCreadoResponse registrar(CrearUsuarioRequest datos) {
+        // Se quitan espacios y el correo se pasa a minúsculas
+        String correo = datos.getCorreo().trim().toLowerCase();
+        String documento = datos.getDocumento().trim();
+
+        // 1. El correo y el documento no pueden repetirse
+        if (usuarioRepository.existsByCorreo(correo)) {
+            throw new DatoDuplicadoException("correo");
+        }
+        if (usuarioRepository.existsByDocumento(documento)) {
+            throw new DatoDuplicadoException("documento");
+        }
+
+        // 2. Se busca el rol en la base
+        Rol rol = rolRepository.findByNombre(datos.getRol())
+                .orElseThrow(() -> new RuntimeException(
+                        "El rol " + datos.getRol() + " no existe en la base de datos"));
+
+        // 3. Se crea el usuario
+        Usuario usuario = new Usuario();
+        usuario.setRol(rol);
+        usuario.setCorreo(correo);
+        usuario.setNombre(datos.getNombre().trim());
+        usuario.setDocumento(documento);
+        usuario.setTelefono(datos.getTelefono());
+        usuario.setEstado(EstadoUsuario.Activo);
+        Usuario usuarioGuardado = usuarioRepository.save(usuario);
+
+        // 4. Se genera el token del enlace
+        String token = tokenService.generarToken();
+
+        TokenContrasena tokenContrasena = new TokenContrasena();
+        tokenContrasena.setUsuario(usuarioGuardado);
+        tokenContrasena.setTipo(TipoToken.Creacion);
+        tokenContrasena.setTokenHash(tokenService.generarHash(token));
+        tokenContrasena.setIntentosFallidos(0);
+        tokenContrasena.setFechaCreacion(LocalDateTime.now());
+        tokenContrasena.setFechaExpiracion(LocalDateTime.now().plusHours(24));
+        tokenContrasenaRepository.save(tokenContrasena);
+
+        // 5. PENDIENTE: enviar el token a ms-notificaciones para que llegue al correo.
+
+        // 6. Se arma la respuesta con los datos del usuario creado
+        return new UsuarioCreadoResponse(usuarioGuardado.getIdUsuario(), usuarioGuardado.getCorreo(),
+                rol.getNombre());
     }
 
     // Revisa que el rol sea Cliente o Entrenador; si no, lanza la excepción
