@@ -2,6 +2,7 @@ package com.gimnasio.autenticacion.service;
 
 import java.time.LocalDateTime;
 
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,21 +32,103 @@ public class UsuarioService {
     private RolRepository rolRepository;
     private TokenContrasenaRepository tokenContrasenaRepository;
     private TokenService tokenService;
+    private PermisoValidador permisoValidador;
 
     public UsuarioService(UsuarioRepository usuarioRepository, RolRepository rolRepository,
-            TokenContrasenaRepository tokenContrasenaRepository, TokenService tokenService) {
+            TokenContrasenaRepository tokenContrasenaRepository, TokenService tokenService,
+            PermisoValidador permisoValidador) {
         this.usuarioRepository = usuarioRepository;
         this.rolRepository = rolRepository;
         this.tokenContrasenaRepository = tokenContrasenaRepository;
         this.tokenService = tokenService;
+        this.permisoValidador = permisoValidador;
     }
 
-    // Crea un usuario sin contraseña y su enlace para crearla
+    // Crea un cliente o entrenador sin contraseña y su enlace para crearla
+    // jwt: token del usuario que hace el registro
     @Transactional // si algo falla, no se guarda nada
-    public UsuarioCreadoResponse crear(CrearUsuarioRequest datos) {
+    public UsuarioCreadoResponse crear(CrearUsuarioRequest datos, Jwt jwt) {
         // 0. Desde los otros microservicios solo se crean Clientes y Entrenadores
         validarRolPermitido(datos.getRol());
 
+        // 0.1. Quien registra debe tener el permiso para ese rol
+        exigirPermisoSegunRol(jwt, datos.getRol(), "CLIENTE_REGISTRAR", "ENTRENADOR_REGISTRAR");
+
+        // Pasos 1 a 6: registrar el usuario
+        return registrar(datos);
+    }
+
+    // Crea un administrador o recepcionista sin contraseña y su enlace para crearla
+    // El permiso USUARIO_ADMINISTRATIVO_REGISTRAR se exige en el controlador
+    @Transactional // si algo falla, no se guarda nada
+    public UsuarioCreadoResponse crearAdministrativo(CrearUsuarioRequest datos) {
+        // 0. Por esta vía solo se crean Administradores y Recepcionistas
+        if (datos.getRol() != NombreRol.Administrador && datos.getRol() != NombreRol.Recepcionista) {
+            throw new RolNoPermitidoException(datos.getRol().toString());
+        }
+
+        // Pasos 1 a 6: registrar el usuario
+        return registrar(datos);
+    }
+
+    // Edita los datos personales de un cliente o entrenador
+    // No cambia el rol, la contraseña ni el estado
+    @Transactional
+    public UsuarioResponse editar(Long idUsuario, EditarUsuarioRequest datos, Jwt jwt) {
+        // 1. El usuario debe existir
+        Usuario usuario = usuarioRepository.findById(idUsuario)
+                .orElseThrow(() -> new UsuarioNoEncontradoException(idUsuario));
+
+        // 2. Por esta vía solo se editan clientes y entrenadores
+        validarRolPermitido(usuario.getRol().getNombre());
+
+        // 2.1. Quien edita debe tener el permiso para ese rol
+        exigirPermisoSegunRol(jwt, usuario.getRol().getNombre(), "CLIENTE_EDITAR", "ENTRENADOR_EDITAR");
+
+        String correo = datos.getCorreo().trim().toLowerCase();
+        String documento = datos.getDocumento().trim();
+
+        // 3. El correo y el documento no pueden pertenecer a OTRO usuario
+        if (usuarioRepository.existsByCorreoAndIdUsuarioNot(correo, idUsuario)) {
+            throw new DatoDuplicadoException("correo");
+        }
+        if (usuarioRepository.existsByDocumentoAndIdUsuarioNot(documento, idUsuario)) {
+            throw new DatoDuplicadoException("documento");
+        }
+
+        // 4. Se actualizan los datos y se guarda
+        usuario.setNombre(datos.getNombre().trim());
+        usuario.setDocumento(documento);
+        usuario.setCorreo(correo);
+        usuario.setTelefono(datos.getTelefono());
+        Usuario usuarioGuardado = usuarioRepository.save(usuario);
+
+        return convertirAResponse(usuarioGuardado);
+    }
+
+    // Activa o desactiva un cliente o entrenador
+    @Transactional
+    public UsuarioResponse cambiarEstado(Long idUsuario, CambiarEstadoRequest datos, Jwt jwt) {
+        // 1. El usuario debe existir
+        Usuario usuario = usuarioRepository.findById(idUsuario)
+                .orElseThrow(() -> new UsuarioNoEncontradoException(idUsuario));
+
+        // 2. Por esta vía solo se cambia el estado de clientes y entrenadores
+        validarRolPermitido(usuario.getRol().getNombre());
+
+        // 2.1. Quien cambia el estado debe tener el permiso para ese rol
+        exigirPermisoSegunRol(jwt, usuario.getRol().getNombre(), "CLIENTE_CAMBIAR_ESTADO", "ENTRENADOR_CAMBIAR_ESTADO");
+
+        // 3. Se cambia el estado y se guarda
+        usuario.setEstado(datos.getEstado());
+        Usuario usuarioGuardado = usuarioRepository.save(usuario);
+
+        return convertirAResponse(usuarioGuardado);
+    }
+
+    // Registra el usuario: lo usan crear y crearAdministrativo después de validar
+    // el rol
+    private UsuarioCreadoResponse registrar(CrearUsuarioRequest datos) {
         // Se quitan espacios y el correo se pasa a minúsculas
         String correo = datos.getCorreo().trim().toLowerCase();
         String documento = datos.getDocumento().trim();
@@ -82,62 +165,14 @@ public class UsuarioService {
         tokenContrasena.setTokenHash(tokenService.generarHash(token));
         tokenContrasena.setIntentosFallidos(0);
         tokenContrasena.setFechaCreacion(LocalDateTime.now());
-        tokenContrasena.setFechaExpiracion(LocalDateTime.now().plusHours(24)); // vence en 24 horas (RN-56)
+        tokenContrasena.setFechaExpiracion(LocalDateTime.now().plusHours(24));
         tokenContrasenaRepository.save(tokenContrasena);
 
-        // 5. PENDIENTE: enviar el token a ms-notificaciones para que llegue al correo
+        // 5. PENDIENTE: enviar el token a ms-notificaciones para que llegue al correo.
 
         // 6. Se arma la respuesta con los datos del usuario creado
         return new UsuarioCreadoResponse(usuarioGuardado.getIdUsuario(), usuarioGuardado.getCorreo(),
                 rol.getNombre());
-    }
-
-    // Edita los datos personales de un cliente o entrenador
-    @Transactional
-    public UsuarioResponse editar(Long idUsuario, EditarUsuarioRequest datos) {
-        // 1. El usuario debe existir
-        Usuario usuario = usuarioRepository.findById(idUsuario)
-                .orElseThrow(() -> new UsuarioNoEncontradoException(idUsuario));
-
-        // 2. Por esta vía solo se editan clientes y entrenadores
-        validarRolPermitido(usuario.getRol().getNombre());
-
-        String correo = datos.getCorreo().trim().toLowerCase();
-        String documento = datos.getDocumento().trim();
-
-        // 3. El correo y el documento no pueden pertenecer a OTRO usuario
-        if (usuarioRepository.existsByCorreoAndIdUsuarioNot(correo, idUsuario)) {
-            throw new DatoDuplicadoException("correo");
-        }
-        if (usuarioRepository.existsByDocumentoAndIdUsuarioNot(documento, idUsuario)) {
-            throw new DatoDuplicadoException("documento");
-        }
-
-        // 4. Se actualizan los datos y se guarda
-        usuario.setNombre(datos.getNombre().trim());
-        usuario.setDocumento(documento);
-        usuario.setCorreo(correo);
-        usuario.setTelefono(datos.getTelefono());
-        Usuario usuarioGuardado = usuarioRepository.save(usuario);
-
-        return convertirAResponse(usuarioGuardado);
-    }
-
-    // Activa o desactiva un cliente o entrenador
-    @Transactional
-    public UsuarioResponse cambiarEstado(Long idUsuario, CambiarEstadoRequest datos) {
-        // 1. El usuario debe existir
-        Usuario usuario = usuarioRepository.findById(idUsuario)
-                .orElseThrow(() -> new UsuarioNoEncontradoException(idUsuario));
-
-        // 2. Por esta vía solo se cambia el estado de clientes y entrenadores
-        validarRolPermitido(usuario.getRol().getNombre());
-
-        // 3. Se cambia el estado y se guarda
-        usuario.setEstado(datos.getEstado());
-        Usuario usuarioGuardado = usuarioRepository.save(usuario);
-
-        return convertirAResponse(usuarioGuardado);
     }
 
     // Revisa que el rol sea Cliente o Entrenador; si no, lanza la excepción
@@ -147,7 +182,18 @@ public class UsuarioService {
         }
     }
 
-    // Convierte la entidad Usuario en el DTO de respuesta
+    // Exige el permiso que corresponde al rol del usuario afectado:
+    // si es Cliente, el permiso de cliente; si es Entrenador, el de entrenador.
+    // Si el token no lo tiene, PermisoValidador lanza AccessDeniedException
+    private void exigirPermisoSegunRol(Jwt jwt, NombreRol rol, String permisoCliente, String permisoEntrenador) {
+        if (rol == NombreRol.Cliente) {
+            permisoValidador.exigir(jwt, permisoCliente);
+        } else {
+            permisoValidador.exigir(jwt, permisoEntrenador);
+        }
+    }
+
+    // Convierte la entidad Usuario en el DTO de respuesta (sin la contraseña)
     private UsuarioResponse convertirAResponse(Usuario usuario) {
         return new UsuarioResponse(usuario.getIdUsuario(), usuario.getNombre(), usuario.getDocumento(),
                 usuario.getCorreo(), usuario.getTelefono(), usuario.getRol().getNombre(), usuario.getEstado());

@@ -2,6 +2,8 @@ package com.gimnasio.autenticacion.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,9 +34,11 @@ public class UsuarioInternoController {
     }
 
     // crea la cuenta de un cliente o entrenador
+    // @AuthenticationPrincipal: Spring entrega el token ya validado de quien llama
     @PostMapping("/crear")
-    public ResponseEntity<ApiResponse<UsuarioCreadoResponse>> crear(@RequestBody @Valid CrearUsuarioRequest datos) {
-        UsuarioCreadoResponse usuarioCreado = usuarioService.crear(datos);
+    public ResponseEntity<ApiResponse<UsuarioCreadoResponse>> crear(@RequestBody @Valid CrearUsuarioRequest datos,
+            @AuthenticationPrincipal Jwt jwt) {
+        UsuarioCreadoResponse usuarioCreado = usuarioService.crear(datos, jwt);
         ApiResponse<UsuarioCreadoResponse> respuestaExitosa = new ApiResponse<>(usuarioCreado);
         return ResponseEntity.status(HttpStatus.CREATED).body(respuestaExitosa); // 201 Created
     }
@@ -42,8 +46,8 @@ public class UsuarioInternoController {
     // edita los datos personales de un cliente o entrenador
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<UsuarioResponse>> editar(@PathVariable Long id,
-            @RequestBody @Valid EditarUsuarioRequest datos) {
-        UsuarioResponse usuario = usuarioService.editar(id, datos);
+            @RequestBody @Valid EditarUsuarioRequest datos, @AuthenticationPrincipal Jwt jwt) {
+        UsuarioResponse usuario = usuarioService.editar(id, datos, jwt);
         ApiResponse<UsuarioResponse> respuestaExitosa = new ApiResponse<>(usuario);
         return ResponseEntity.status(HttpStatus.OK).body(respuestaExitosa); // 200 OK
     }
@@ -51,8 +55,8 @@ public class UsuarioInternoController {
     // activa o desactiva un cliente o entrenador
     @PatchMapping("/{id}/estado")
     public ResponseEntity<ApiResponse<UsuarioResponse>> cambiarEstado(@PathVariable Long id,
-            @RequestBody @Valid CambiarEstadoRequest datos) {
-        UsuarioResponse usuario = usuarioService.cambiarEstado(id, datos);
+            @RequestBody @Valid CambiarEstadoRequest datos, @AuthenticationPrincipal Jwt jwt) {
+        UsuarioResponse usuario = usuarioService.cambiarEstado(id, datos, jwt);
         ApiResponse<UsuarioResponse> respuestaExitosa = new ApiResponse<>(usuario);
         return ResponseEntity.status(HttpStatus.OK).body(respuestaExitosa); // 200 OK
     }
