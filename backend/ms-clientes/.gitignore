@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Configuracion privada local (tambien excluida en el repositorio raiz)
+.env
+*.env
+application-local.yml
+application-local.properties
