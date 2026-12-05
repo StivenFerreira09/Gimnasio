@@ -598,4 +598,5 @@ SELECT r.id_rol, p.id_permiso
 -- Dias de aviso de vencimiento
 INSERT INTO configuracion (id_configuracion, dias_aviso_vencimiento) VALUES (1, 7);
 
--- Primer administrador. Es la unica cuenta que se crea con contrasena.
+-- Primer administrador: no va en este script. Lo crea ms-autenticacion al arrancar
+-- con los datos ADMIN_* del archivo .env

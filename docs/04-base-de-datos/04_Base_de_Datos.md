@@ -969,7 +969,7 @@ SELECT m.*
 
 ## 31. Datos semilla
 
-Datos mínimos para que el sistema arranque con sus cuatro roles, el catálogo de permisos, la asignación inicial de permisos por rol y la configuración. Se cargan **después de crear las tablas y los triggers** (sección 29.5), en este orden: `rol`, `permiso`, `rol_permiso`, `configuracion` y el primer administrador.
+Datos mínimos para que el sistema arranque con sus cuatro roles, el catálogo de permisos, la asignación inicial de permisos por rol y la configuración. Se cargan **después de crear las tablas y los triggers** (sección 29.5), en este orden: `rol`, `permiso`, `rol_permiso` y `configuracion`. El primer administrador no va en el script: lo crea `ms-autenticacion` al arrancar (sección 31.4).
 
 ### 31.1. Roles (4)
 
@@ -1035,15 +1035,16 @@ El valor 7 es una sugerencia inicial, porque la Fase 4 solo exige un mínimo de 
 
 ### 31.4. Primer administrador
 
-Para poder crear a los demás usuarios (RF-39) el sistema necesita un Administrador inicial, que carga el script de inicialización (RES-11). Es la única cuenta que se crea con contraseña: no usa el enlace de RN-56. El trigger `trg_usuario_ai` no crea subtipo para este rol. En `database/schema.sql` esta sentencia va comentada, para completarla con los datos reales. La contraseña es el **hash** que genera el backend (bcrypt o Argon2), nunca texto plano (RNF-01); el script no debe contenerla en claro.
+Para poder crear a los demás usuarios (RF-39) el sistema necesita un Administrador inicial (RES-11). Lo crea `ms-autenticacion` al arrancar: si no existe ningún usuario con rol Administrador, lo registra con los datos de estas variables del archivo `.env`:
 
-```sql
-INSERT INTO usuario (id_rol, correo, contrasena, nombre, documento)
-SELECT id_rol, '<correo_del_administrador>', '<hash_generado_por_el_backend>', 'Administrador inicial', '<documento>'
-  FROM rol WHERE nombre = 'Administrador';
-```
+| Variable | Dato |
+| --- | --- |
+| `ADMIN_CORREO` | Correo con el que inicia sesión |
+| `ADMIN_CONTRASENA` | Contraseña inicial; se guarda con hash BCrypt, nunca en texto plano (RNF-01) |
+| `ADMIN_NOMBRE` | Nombre (por defecto, "Administrador inicial") |
+| `ADMIN_DOCUMENTO` | Documento |
 
----
+Es la única cuenta que se crea con contraseña: no usa el enlace de RN-56. El trigger `trg_usuario_ai` no crea subtipo para este rol. Si ya existe un Administrador, el servicio no hace nada; si faltan las variables, muestra un aviso en la consola y no lo crea. Por eso `schema.sql` no incluye este registro.
 
 ### 32. Decisiones del modelo lógico
 
@@ -1064,6 +1065,7 @@ SELECT id_rol, '<correo_del_administrador>', '<hash_generado_por_el_backend>', '
 | Nombre de las FK | Por rol: `id_cliente`, `id_entrenador`, no `id_usuario`. | Cada FK dice qué representa aunque apunte a un subtipo de usuario. |
 | Subtipos de usuario | Una tabla por subtipo con PK = FK, más triggers para RN-31 (sección 25). | Evita columnas nulas y mantiene la unicidad solo en `usuario`. |
 | Configuración | Tabla de una sola fila, forzada con CHECK (`id_configuracion = 1`). | La Fase 4 (sección 19.13) la define como registro único. |
+| Primer administrador | Lo crea `ms-autenticacion` al arrancar con las variables `ADMIN_*` del `.env`, no `schema.sql` (sección 31.4). | La contraseña se guarda con el mismo BCrypt del backend y nunca queda escrita en el repositorio (RNF-01, RES-11). |
 
 ### 32.1. Criterio de salida del modelo lógico relacional
 
@@ -1137,49 +1139,40 @@ Base de datos MySQL compartida por los siete microservicios Spring Boot del sist
 
 #### Requisitos previos
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado
-- Puerto **3309** disponible en el host (los puertos 3306, 3307 y 3308 pueden estar ocupados)
-- Cliente MySQL opcional (MySQL Workbench, DBeaver, o CLI)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado y abierto
+- Puerto **3309** disponible en el host
+- Archivo `.env` en la raíz del repositorio: copie `.env.example` como `.env` y ponga sus valores
+- Cliente MySQL opcional (MySQL Workbench, DBeaver o CLI)
 
-#### Paso 1: Crear el contenedor Docker
+#### Paso 1: Levantar la base de datos
 
-```bash
-docker run -d --name mysql-gimnasio -e MYSQL_ROOT_PASSWORD=Dc_Marvel -e MYSQL_DATABASE=gimnasio -p 3309:3306 -v mysql-gimnasio-data:/var/lib/mysql mysql:8.0
-```
-
-#### Paso 2: Esperar a que MySQL inicie (~15 segundos)
+Desde la raíz del repositorio:
 
 ```bash
-timeout /t 15
+docker compose up -d
 ```
 
-#### Paso 3: Ejecutar el script SQL
+`docker-compose.yml` crea el contenedor `mysql-gimnasio` con la contraseña de `DB_PASSWORD` del `.env`, publica el puerto 3309 y guarda los datos en el volumen `mysql-gimnasio-data`. La primera vez ejecuta `schema.sql` automáticamente: crea las 19 tablas, los 6 triggers y los datos semilla.
 
-Desde la carpeta `database/` del repositorio.
+> `schema.sql` solo se ejecuta cuando el volumen está vacío. Si cambia el script y necesita recrear la base, ejecute `docker compose down -v` (borra el volumen y sus datos) y luego `docker compose up -d`.
 
-En CMD de Windows:
+#### Paso 2: Verificar la instalación
+
+Espere unos 15 segundos a que MySQL inicie y ejecute:
 
 ```bash
-type schema.sql | docker exec -i mysql-gimnasio mysql -uroot -pDc_Marvel
+docker exec -it mysql-gimnasio mysql -uroot -p gimnasio -e "SHOW TABLES;"
 ```
 
-En Git Bash, Linux o macOS:
+Escriba la contraseña de `DB_PASSWORD` cuando la pida. Debería ver **19 tablas**. En Git Bash, si aparece el error `the input device is not a TTY`, anteponga `winpty` al comando.
 
-```bash
-docker exec -i mysql-gimnasio mysql -uroot -pDc_Marvel < schema.sql
-```
+#### Uso diario
 
-El script crea las 19 tablas, los 6 triggers y los datos semilla. El primer administrador va comentado al final del script: complete sus datos y la contraseña cifrada (hash) generada por el backend antes de ejecutarlo.
-
-#### Paso 4: Verificar instalación
-
-```bash
-docker exec -it mysql-gimnasio mysql -uroot -pDc_Marvel gimnasio -e "SHOW TABLES;"
-```
-
-Deberías ver **19 tablas** creadas correctamente.
-
----
+| Acción | Comando (desde la raíz) |
+| --- | --- |
+| Encender la base | `docker compose up -d` |
+| Apagarla (conserva los datos) | `docker compose down` |
+| Ver si está corriendo | `docker ps` |
 
 ### 🔌 Información de Conexión
 
@@ -1188,7 +1181,7 @@ Deberías ver **19 tablas** creadas correctamente.
 | **Host** | `localhost` o `127.0.0.1` |
 | **Puerto** | `3309` |
 | **Usuario** | `root` |
-| **Contraseña** | `Dc_Marvel` |
+| **Contraseña** | La de `DB_PASSWORD` en su `.env` |
 | **Base de datos** | `gimnasio` |
 | **Charset** | `utf8mb4` |
 | **Collation** | `utf8mb4_0900_ai_ci` |
@@ -1196,7 +1189,7 @@ Deberías ver **19 tablas** creadas correctamente.
 #### Conexión desde MySQL CLI
 
 ```bash
-mysql -h 127.0.0.1 -P 3309 -uroot -pDc_Marvel gimnasio
+mysql -h 127.0.0.1 -P 3309 -uroot -p gimnasio
 ```
 
 #### Conexión desde MySQL Workbench / DBeaver
@@ -1204,7 +1197,7 @@ mysql -h 127.0.0.1 -P 3309 -uroot -pDc_Marvel gimnasio
 - Hostname: `127.0.0.1`
 - Port: `3309`
 - Username: `root`
-- Password: `Dc_Marvel`
+- Password: la de `DB_PASSWORD` en su `.env`
 - Default Schema: `gimnasio`
 
 ---
@@ -1217,7 +1210,7 @@ mysql -h 127.0.0.1 -P 3309 -uroot -pDc_Marvel gimnasio
 - **34 permisos**, uno por funcionalidad de negocio.
 - **52 asignaciones** de permisos a roles (Administrador 30, Recepcionista 15, Entrenador 1, Cliente 6).
 - **Configuración:** 7 días de aviso de vencimiento.
-- **Primer administrador:** comentado; se completa con datos reales.
+- **Primer administrador:** no va en el script; lo crea `ms-autenticacion` al arrancar (sección 31.4).
 
 Los datos de prueba (usuarios, membresías, actividades, programaciones e inscripciones de ejemplo) no hacen parte de `schema.sql`.
 
@@ -1314,7 +1307,7 @@ Todas deben retornar `ERROR`. Si alguna retorna `Query OK`, hay un problema de i
 
 #### Problema 1: Puerto 3306 ocupado
 **Síntoma:** El contenedor no podía iniciar porque los puertos 3306, 3307 y 3308 estaban en uso.
-**Solución:** Mapear el puerto interno 3306 al puerto 3309 del host: `-p 3309:3306`.
+**Solución:** Mapear el puerto interno 3306 al puerto 3309 del host. En `docker-compose.yml` es la línea `"3309:3306"` de `ports`.
 
 #### Problema 2: Archivo SQL no encontrado en CMD
 **Síntoma:** `El sistema no puede encontrar el archivo especificado` al ejecutar `docker exec ... < schema.sql`.
@@ -1322,15 +1315,13 @@ Todas deben retornar `ERROR`. Si alguna retorna `Query OK`, hay un problema de i
 **Solución:** Usar `type schema.sql | docker exec -i ...` en lugar de redirección con `<`.
 
 #### Problema 3: Contraseña no actualizada al recrear contenedor
-**Síntoma:** `ERROR 1045 (28000): Access denied for user 'root'@'localhost'` después de cambiar la contraseña de `4Fantasticos_` a `Dc_Marvel`.
+**Síntoma:** `ERROR 1045 (28000): Access denied for user 'root'@'localhost'` después de cambiar la contraseña de MySQL.
 **Causa:** El volumen `mysql-gimnasio-data` conservaba los datos de la instancia anterior. MySQL solo aplica `MYSQL_ROOT_PASSWORD` cuando el volumen está vacío.
-**Solución:**
+**Solución:** borrar el contenedor y el volumen (se pierden los datos) y volver a crearlos con la contraseña nueva del `.env`:
 ```bash
-docker stop mysql-gimnasio
-docker rm mysql-gimnasio
-docker volume rm mysql-gimnasio-data
+docker compose down -v
+docker compose up -d
 ```
-Luego recrear el contenedor.
 
 #### Problema 4: Columna generada `es_actual` y `es_activa` no relevantes
 **Síntoma:** Las columnas calculadas `es_actual` y `es_activa` no aportaban valor al modelo de negocio, ya que cada compra de membresía es independiente y el tipo ya define la duración.
@@ -1372,21 +1363,19 @@ INSERT INTO entrenador (id_usuario) SELECT id_usuario FROM usuario WHERE id_rol 
 docker logs -f mysql-gimnasio
 ```
 
-#### Detener el contenedor
+#### Detener la base (conserva los datos)
 ```bash
-docker stop mysql-gimnasio
+docker compose down
 ```
 
-#### Iniciar el contenedor detenido
+#### Iniciar la base
 ```bash
-docker start mysql-gimnasio
+docker compose up -d
 ```
 
-#### Eliminar contenedor y volumen (reset completo)
+#### Eliminar contenedor y volumen (reset completo: se pierden los datos)
 ```bash
-docker stop mysql-gimnasio
-docker rm mysql-gimnasio
-docker volume rm mysql-gimnasio-data
+docker compose down -v
 ```
 
 #### Verificar estado del contenedor
@@ -1396,7 +1385,7 @@ docker ps
 
 #### Entrar a la consola MySQL
 ```bash
-docker exec -it mysql-gimnasio mysql -uroot -pDc_Marvel gimnasio
+docker exec -it mysql-gimnasio mysql -uroot -p gimnasio
 ```
 
 ---

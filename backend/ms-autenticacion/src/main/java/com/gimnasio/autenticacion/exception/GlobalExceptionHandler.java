@@ -36,8 +36,8 @@ public class GlobalExceptionHandler {
                         listaDeErrores.put(error.getField(), error.getDefaultMessage());
                 }
                 ApiResponse<Void> respuestaConError = new ApiResponse<>(
-                                "USUARIO_DATOS_INVALIDOS",
-                                "No se pudo crear el usuario debido a campos incorrectos.",
+                                "DATOS_INVALIDOS",
+                                "La petición tiene campos incorrectos.",
                                 listaDeErrores);
 
                 return ResponseEntity

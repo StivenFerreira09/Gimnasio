@@ -42,15 +42,16 @@ El frontend web y el móvil envían todas las peticiones al gateway (`http://<se
 
 ### 3.2. Entre microservicios
 
-Los microservicios se llaman entre sí por HTTP, directamente, sin pasar por el gateway, usando la URL fija de cada uno (`http://localhost:8081`, etc.), configurada en el `application.yml` de quien llama. Solo hay tres llamadas entre servicios:
+Los microservicios se llaman entre sí por HTTP, directamente, sin pasar por el gateway, usando la URL fija de cada uno (`http://localhost:8081`, etc.), configurada en el `application.properties` de quien llama. Estas son las llamadas entre servicios:
 
-| Quién llama | A quién | Para qué | Cuándo |
-| --- | --- | --- | --- |
-| `ms-clientes` | `ms-autenticacion` | Crear el usuario con rol Cliente | Registro de un cliente (RF-01) |
-| `ms-entrenadores` | `ms-autenticacion` | Crear el usuario con rol Entrenador | Registro de un entrenador (RF-20) |
-| `ms-autenticacion` | `ms-notificaciones` | Enviar el enlace de creación de contraseña o el código de recuperación | Registro de cualquier usuario (RF-40) y recuperación de contraseña (RF-27) |
+| Quién llama | A quién | Endpoint | Para qué | Cuándo |
+| --- | --- | --- | --- | --- |
+| `ms-clientes` / `ms-entrenadores` | `ms-autenticacion` | `POST /internal/usuarios/crear` | Crear el usuario con rol Cliente o Entrenador | Registro (RF-01, RF-20) |
+| `ms-clientes` / `ms-entrenadores` | `ms-autenticacion` | `PUT /internal/usuarios/{id}` | Editar nombre, documento, correo y teléfono, que se guardan en `usuario` | Edición (RF-04, RF-21) |
+| `ms-clientes` / `ms-entrenadores` | `ms-autenticacion` | `PATCH /internal/usuarios/{id}/estado` | Activar o desactivar la cuenta | Cambio de estado (RF-05, RF-35) |
+| `ms-autenticacion` | `ms-notificaciones` | Por definir | Enviar el enlace de creación de contraseña o el código de recuperación | Registro de cualquier usuario (RF-40) y recuperación de contraseña (RF-27) |
 
-Los endpoints que solo usan otros microservicios llevan el prefijo `/internal/` y el gateway no los publica.
+Los endpoints que solo usan otros microservicios llevan el prefijo `/internal/` y el gateway no los publica. Quien llama reenvía el token JWT del usuario que hace la operación, y `ms-autenticacion` valida que ese token tenga el permiso correspondiente (por ejemplo, `CLIENTE_REGISTRAR` o `ENTRENADOR_EDITAR`).
 
 Para **leer** datos de otro dominio no se hace una llamada HTTP: el microservicio consulta la tabla directamente en la base compartida. Por ejemplo, `ms-actividades` lee `membresia` y `tipo_membresia_actividad` para validar una inscripción (RF-15). Lo que nunca hace es **escribir** en tablas de otro dominio (sección 5).
 
@@ -65,6 +66,16 @@ Los flujos completos de registro, creación de contraseña, recuperación y avis
 3. Si todo es correcto, devuelve un **token JWT firmado** que contiene el id del usuario, su rol y sus permisos.
 4. El frontend guarda el token y lo envía en cada petición, en el encabezado `Authorization: Bearer <token>`.
 
+**Contenido del token.** Lo firma `ms-autenticacion` con HS256 y la clave `JWT_SECRET`. Los demás microservicios lo validan con la misma clave y leen estos datos (claims):
+
+| Claim | Contenido | Ejemplo |
+| --- | --- | --- |
+| `sub` | Id del usuario | `"3"` |
+| `rol` | Nombre del rol | `"Administrador"` |
+| `permisos` | Nombres de los permisos de su rol | `["CLIENTE_REGISTRAR", "..."]` |
+| `correo` | Correo del usuario | `"admin@gimnasio.com"` |
+| `iat` / `exp` | Fecha de emisión y de vencimiento | — |
+
 ### 4.2. Validación
 
 - **El gateway** valida la firma y el vencimiento del token en todas las rutas, salvo las públicas. Si el token falta, es inválido o venció, responde 401 sin llegar al microservicio.
@@ -75,67 +86,4 @@ La clave con la que se firma el token se configura como variable de entorno (`JW
 
 ### 4.3. Consecuencias de usar JWT
 
-El token se valida sin consultar la base de datos, así que un cambio hecho después de emitirlo no se refleja hasta que vence:
-
-- **Cerrar sesión (RF-26, RN-35):** el frontend borra el token.
-- **Desactivar un usuario (RF-05, RF-35):** el usuario conserva el acceso hasta que su token vence.
-- **Cambiar los permisos de un rol (RF-37):** los cambios aplican cuando el usuario vuelve a iniciar sesión.
-
-Por eso el token debe durar poco.
-
-> **Por definir:** la duración del token (por ejemplo, 1 a 8 horas) y si se mantiene una lista de tokens revocados para que el cierre de sesión y la desactivación apliquen de inmediato.
-
-## 5. Datos
-
-Los siete microservicios se conectan a la misma base MySQL `gimnasio`, creada con `database/schema.sql`. La regla es: **cada microservicio escribe solo en sus propias tablas**. La tabla completa de propiedad está en la sección 33 del documento de base de datos; en resumen:
-
-| Microservicio | Tablas propias |
-| --- | --- |
-| `ms-autenticacion` | `usuario`, `rol`, `permiso`, `rol_permiso`, `token_contrasena` |
-| `ms-clientes` | `cliente` |
-| `ms-entrenadores` | `entrenador`, `horario_entrenador` |
-| `ms-membresias` | `tipo_membresia`, `beneficio`, `tipo_membresia_actividad`, `tipo_membresia_beneficio`, `membresia` |
-| `ms-actividades` | `actividad`, `espacio`, `programacion`, `inscripcion` |
-| `ms-panel-control` | `configuracion` |
-| `ms-notificaciones` | `aviso_vencimiento` |
-
-Las filas de `cliente` y `entrenador` las crea el trigger `trg_usuario_ai` cuando `ms-autenticacion` inserta el usuario.
-
-## 6. Tareas programadas
-
-| Tarea | Microservicio | Frecuencia | Qué hace |
-| --- | --- | --- | --- |
-| Actualizar estados de membresías | `ms-membresias` | Diaria, después de medianoche | Marca como Vencida o Activa según la fecha (sección 30.3 del documento de base de datos) |
-| Enviar avisos de vencimiento | `ms-notificaciones` | Diaria | Busca las membresías por avisar (consulta 8), envía el correo y registra el aviso (RF-41, RN-58) |
-
-Ambas usan la zona horaria `America/Bogota`. El envío de avisos no depende de que la actualización de estados ya se haya ejecutado, porque la consulta 8 filtra por la fecha de vencimiento.
-
-## 7. Estructura del código
-
-Cada microservicio es un proyecto Maven independiente dentro de `backend/`, con la misma organización:
-
-```
-backend/ms-clientes/
-├── pom.xml
-└── src/main/
-    ├── java/com/gimnasio/clientes/
-    │   ├── controller/    endpoints REST
-    │   ├── service/       reglas de negocio
-    │   ├── repository/    acceso a datos (Spring Data JPA)
-    │   ├── entity/        entidades JPA de sus tablas
-    │   ├── dto/           objetos de entrada y salida
-    │   ├── client/        llamadas HTTP a otros microservicios (si las hace)
-    │   └── exception/     manejo de errores
-    └── resources/application.yml
-```
-
-El gateway va en `backend/api-gateway/`, carpeta que hay que crear.
-
-Valores mínimos de configuración de cada microservicio (`application.yml`):
-
-| Propiedad | Valor |
-| --- | --- |
-| `server.port` | El puerto de la tabla de la sección 2 |
-| `spring.datasource.url` | `jdbc:mysql://localhost:3309/gimnasio` (el puerto del contenedor de la sección 34 del documento de base de datos) |
-| `spring.datasource.username` / `password` | Variables de entorno; no se suben al repositorio |
-| `jwt.secret` | Variable de entorno `JWT_SECRET` |
+El token se valida sin consultar la base de datos, así que un cambio hecho después de emitirlo no
