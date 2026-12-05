@@ -262,4 +262,34 @@ public class GlobalExceptionHandler {
                                 new HashMap<>());
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(respuestaConError);
         }
+
+        // Error 404: no existe el rol o el permiso buscado
+        @ExceptionHandler(RecursoNoEncontradoException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarRecursoNoEncontrado(RecursoNoEncontradoException ex) {
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "RECURSO_NO_ENCONTRADO",
+                                ex.getMessage(),
+                                new HashMap<>());
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(respuestaConError);
+        }
+
+        // Error 400: se intentó quitar o asignar un permiso exclusivo del Administrador
+        @ExceptionHandler(PermisoExclusivoException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarPermisoExclusivo(PermisoExclusivoException ex) {
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "PERMISO_EXCLUSIVO",
+                                ex.getMessage(),
+                                new HashMap<>());
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(respuestaConError);
+        }
+
+        // Error 400: el usuario intentó cambiar su propio rol
+        @ExceptionHandler(CambioRolPropioException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarCambioRolPropio(CambioRolPropioException ex) {
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "CAMBIO_ROL_PROPIO",
+                                ex.getMessage(),
+                                new HashMap<>());
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(respuestaConError);
+        }
 }
