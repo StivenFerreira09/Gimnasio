@@ -38,7 +38,7 @@ Este documento describe cómo se organiza el backend del Sistema de Gestión de 
 
 ### 3.1. Del frontend al backend
 
-El frontend web y el móvil envían todas las peticiones al gateway (`http://<servidor>:8080/api/...`) con JSON. El gateway quita el prefijo de la ruta y reenvía la petición al microservicio. Por ejemplo, `GET /api/clientes/15` llega a `ms-clientes` como `GET /15`.
+El frontend web y el móvil envían todas las peticiones al gateway (`http://<servidor>:8080/api/...`) con JSON. El gateway quita el prefijo de la ruta y reenvía la petición al microservicio. Por ejemplo, `GET /api/clientes/15` llega a `ms-clientes` como `GET /15`. Antes de reenviarla, el gateway revisa el token (sección 4.2).
 
 ### 3.2. Entre microservicios
 
@@ -81,9 +81,89 @@ Los flujos completos de registro, creación de contraseña, recuperación y avis
 - **El gateway** valida la firma y el vencimiento del token en todas las rutas, salvo las públicas. Si el token falta, es inválido o venció, responde 401 sin llegar al microservicio.
 - **Cada microservicio** valida que el permiso del token autorice la operación pedida (RF-28, RNF-02), y que un Cliente o un Entrenador solo accedan a su propia información (RN-36, RN-37).
 - **Rutas públicas** (sin token): iniciar sesión, solicitar y validar el código de recuperación (RF-27) y crear la contraseña desde el enlace (RF-40).
+- **Endpoints internos:** el gateway rechaza con 403 cualquier ruta `/api/*/internal/**`, aunque el token sea válido. Solo se llaman entre microservicios (sección 3.2).
+
+Reglas que aplica el gateway, en este orden:
+
+| Rutas | Regla | Respuesta si no se cumple |
+| --- | --- | --- |
+| `/api/*/internal/**` | Bloqueada siempre | 403 |
+| `/api/autenticacion/login`, `/api/autenticacion/contrasena/**` | Pública | — |
+| Todas las demás | Token válido (firma HS256 y vencimiento) | 401 |
+
+El gateway solo valida el token: no revisa permisos. Reenvía la petición con el mismo encabezado `Authorization`, y el microservicio decide si el permiso alcanza.
 
 La clave con la que se firma el token se configura como variable de entorno (`JWT_SECRET`), compartida por el gateway y los microservicios. **Nunca se sube al repositorio.**
 
 ### 4.3. Consecuencias de usar JWT
 
-El token se valida sin consultar la base de datos, así que un cambio hecho después de emitirlo no
+El token se valida sin consultar la base de datos, así que un cambio hecho después de emitirlo no se refleja hasta que vence:
+
+- **Cerrar sesión (RF-26, RN-35):** el frontend borra el token.
+- **Desactivar un usuario (RF-05, RF-35):** el usuario conserva el acceso hasta que su token vence.
+- **Cambiar los permisos de un rol (RF-37):** los cambios aplican cuando el usuario vuelve a iniciar sesión.
+
+Por eso el token debe durar poco. Su duración se configura con la variable `JWT_DURACION_MINUTOS`; si no se define, dura 120 minutos.
+
+> **Por definir:** la duración definitiva del token y si se mantiene una lista de tokens revocados para que el cierre de sesión y la desactivación apliquen de inmediato.
+
+## 5. Datos
+
+Los siete microservicios se conectan a la misma base MySQL `gimnasio`, creada con `database/schema.sql`. La regla es: **cada microservicio escribe solo en sus propias tablas**. La tabla completa de propiedad está en la sección 33 del documento de base de datos; en resumen:
+
+| Microservicio | Tablas propias |
+| --- | --- |
+| `ms-autenticacion` | `usuario`, `rol`, `permiso`, `rol_permiso`, `token_contrasena` |
+| `ms-clientes` | `cliente` |
+| `ms-entrenadores` | `entrenador`, `horario_entrenador` |
+| `ms-membresias` | `tipo_membresia`, `beneficio`, `tipo_membresia_actividad`, `tipo_membresia_beneficio`, `membresia` |
+| `ms-actividades` | `actividad`, `espacio`, `programacion`, `inscripcion` |
+| `ms-panel-control` | `configuracion` |
+| `ms-notificaciones` | `aviso_vencimiento` |
+
+Las filas de `cliente` y `entrenador` las crea el trigger `trg_usuario_ai` cuando `ms-autenticacion` inserta el usuario.
+
+## 6. Tareas programadas
+
+| Tarea | Microservicio | Frecuencia | Qué hace |
+| --- | --- | --- | --- |
+| Actualizar estados de membresías | `ms-membresias` | Diaria, después de medianoche | Marca como Vencida o Activa según la fecha (sección 30.3 del documento de base de datos) |
+| Enviar avisos de vencimiento | `ms-notificaciones` | Diaria | Busca las membresías por avisar (consulta 8), envía el correo y registra el aviso (RF-41, RN-58) |
+
+Ambas usan la zona horaria `America/Bogota`. El envío de avisos no depende de que la actualización de estados ya se haya ejecutado, porque la consulta 8 filtra por la fecha de vencimiento.
+
+## 7. Estructura del código
+
+Cada microservicio es un proyecto Maven independiente dentro de `backend/`, con la misma organización:
+
+```
+backend/ms-clientes/
+├── pom.xml
+└── src/main/
+    ├── java/com/gimnasio/clientes/
+    │   ├── controller/    endpoints REST
+    │   ├── service/       reglas de negocio
+    │   ├── repository/    acceso a datos (Spring Data JPA)
+    │   ├── entity/        entidades JPA de sus tablas
+    │   ├── dto/           objetos de entrada y salida
+    │   ├── client/        llamadas HTTP a otros microservicios (si las hace)
+    │   ├── config/        configuración (seguridad, JWT, etc.), si la necesita
+    │   └── exception/     manejo de errores
+    └── resources/application.properties
+```
+
+El gateway está en `backend/api-gateway/` y solo tiene el paquete `config/` (seguridad y validación del JWT); las rutas se definen en su `application.properties`. Ver su `README.md`.
+
+Valores mínimos de configuración de cada microservicio (`application.properties`):
+
+| Propiedad | Valor |
+| --- | --- |
+| `server.port` | El puerto de la tabla de la sección 2 |
+| `spring.config.import` | `optional:file:../../.env[.properties],optional:file:.env[.properties]`, para leer el `.env` de la raíz |
+| `spring.datasource.url` | `${DB_URL}` → `jdbc:mysql://localhost:3309/gimnasio` (el puerto del contenedor de la sección 34 del documento de base de datos) |
+| `spring.datasource.username` / `password` | `${DB_USERNAME}` / `${DB_PASSWORD}` |
+| `jwt.secret` | `${JWT_SECRET}` |
+
+Los valores reales van en el archivo `.env` de la raíz del repositorio, que **no se sube** (está en `.gitignore`); `.env.example` muestra qué variables lleva. La base de datos se levanta con `docker compose up -d` desde la raíz.
+
+> **En Windows:** si existe una variable de entorno del sistema con el mismo nombre (por ejemplo, `DB_USERNAME` de otro proyecto), esa variable tiene prioridad sobre el `.env`. Se revisa con `env | grep DB_` en Git Bash y se quita con `unset DB_USERNAME DB_PASSWORD` o borrándola de las variables del sistema.
