@@ -50,6 +50,27 @@ Las reglas se revisan en este orden:
 - Los endpoints `/internal/...` se llaman entre microservicios directamente al puerto de cada uno, sin pasar por el gateway.
 - No crea tokens: los emite `ms-autenticacion` en el login.
 
+## Respuestas de error
+
+Los errores de seguridad se responden con el mismo formato `ApiResponse` que usan los microservicios:
+
+```json
+{
+  "success": false,
+  "data": null,
+  "error": { "code": "TOKEN_REQUERIDO", "message": "Debe iniciar sesión para acceder a esta ruta.", "details": {} },
+  "meta": { "timestamp": "...", "apiVersion": "v1.0" }
+}
+```
+
+| Código | Estado | Cuándo |
+| --- | --- | --- |
+| `TOKEN_REQUERIDO` | 401 | La petición no trae el encabezado `Authorization` |
+| `TOKEN_INVALIDO` | 401 | El token tiene una firma inválida, fue alterado o venció |
+| `ACCESO_DENEGADO` | 403 | Se pidió una ruta `/internal/` con un token válido |
+
+Estos errores ocurren en los filtros de seguridad, antes de llegar a un controlador. `ManejadorErroresSeguridad` los recibe y se los pasa a `GlobalExceptionHandler`, que arma la respuesta. Los errores propios de cada microservicio (validaciones, permisos, datos no encontrados) los responde ese microservicio y el gateway los entrega tal cual.
+
 ## Variables de entorno (`.env`)
 
 | Variable | Obligatoria | Uso |
@@ -65,10 +86,15 @@ backend/api-gateway/
 └── src/main/
     ├── java/com/gimnasio/gateway/
     │   ├── ApiGatewayApplication.java
-    │   └── config/
-    │       ├── JwtConfig.java         validador del token (HS256)
-    │       └── SeguridadConfig.java   reglas de acceso por ruta
-    └── resources/application.properties   puerto, .env y rutas
+    │   ├── config/
+    │   │   ├── JwtConfig.java                   validador del token (HS256)
+    │   │   ├── SeguridadConfig.java             reglas de acceso por ruta
+    │   │   └── ManejadorErroresSeguridad.java   pasa los errores de seguridad al GlobalExceptionHandler
+    │   ├── dto/
+    │   │   └── ApiResponse.java                 formato de las respuestas
+    │   └── exception/
+    │       └── GlobalExceptionHandler.java      arma las respuestas de error 401 y 403
+    └── resources/application.properties         puerto, .env y rutas
 ```
 
 ## Pruebas realizadas
@@ -78,16 +104,16 @@ Con `ms-autenticacion` en el puerto 8081 y el gateway en el 8080:
 | # | Petición | Resultado |
 | --- | --- | --- |
 | 1 | `POST /api/autenticacion/login` sin token | 200, devuelve el token |
-| 2 | `GET /api/autenticacion/roles` sin token | 401 |
+| 2 | `GET /api/autenticacion/roles` sin token | 401 `TOKEN_REQUERIDO` |
 | 3 | `GET /api/autenticacion/roles` con token | 200 |
-| 4 | `PATCH /api/autenticacion/internal/usuarios/1/estado` con token | 403 |
-| 5 | `GET /api/autenticacion/roles` con token alterado | 401 |
+| 4 | `PATCH /api/autenticacion/internal/usuarios/1/estado` con token | 403 `ACCESO_DENEGADO` |
+| 5 | `GET /api/autenticacion/roles` con token alterado | 401 `TOKEN_INVALIDO` |
 
 ## Problemas comunes
 
 | Síntoma | Causa | Solución |
 | --- | --- | --- |
 | Falla al arrancar con `JWT_SECRET debe tener al menos 32 caracteres` | Falta el `.env` o la clave es corta | Revisar `JWT_SECRET` en el `.env` de la raíz |
-| 401 con un token recién obtenido | El gateway y `ms-autenticacion` usan claves distintas | Usar el mismo `JWT_SECRET` en ambos |
-| 500 o `Connection refused` en una ruta | El microservicio destino no está corriendo | Arrancarlo en su puerto |
-| 403 en una ruta `/internal/...` | Es lo esperado: esas rutas no se publican | Llamar directo al puerto del microservicio |
+| 401 `TOKEN_INVALIDO` con un token recién obtenido | El gateway y `ms-autenticacion` usan claves distintas | Usar el mismo `JWT_SECRET` en ambos |
+| 500 con formato distinto a `ApiResponse` | El microservicio destino no está corriendo | Arrancarlo en su puerto |
+| `000` en curl o "conexión rechazada" en Postman | El gateway no está corriendo | `./mvnw spring-boot:run` en `backend/api-gateway` |
