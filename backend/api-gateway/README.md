@@ -50,6 +50,18 @@ Las reglas se revisan en este orden:
 - Los endpoints `/internal/...` se llaman entre microservicios directamente al puerto de cada uno, sin pasar por el gateway.
 - No crea tokens: los emite `ms-autenticacion` en el login.
 
+## CORS
+
+El frontend (React con Vite) corre en otro origen (`http://localhost:5173`), y el navegador bloquea sus peticiones al gateway si este no lo autoriza. `CorsConfig` define qué orígenes pueden llamar a `/api/**`:
+
+| Dato | Valor |
+| --- | --- |
+| Orígenes permitidos | `http://localhost:5173` por defecto; se cambia con la variable `CORS_ORIGENES` (varios separados por coma) |
+| Métodos | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS` |
+| Encabezados | `Authorization`, `Content-Type` |
+
+La consulta previa del navegador (`OPTIONS`) se responde antes de validar el token, porque nunca lo trae. Un origen que no está en la lista recibe 403. Solo el gateway configura CORS: los microservicios no reciben peticiones del navegador.
+
 ## Respuestas de error
 
 Los errores de seguridad se responden con el mismo formato `ApiResponse` que usan los microservicios:
@@ -76,6 +88,7 @@ Estos errores ocurren en los filtros de seguridad, antes de llegar a un controla
 | Variable | Obligatoria | Uso |
 | --- | --- | --- |
 | `JWT_SECRET` | Sí | Clave para validar el token (mínimo 32 caracteres). La misma de `ms-autenticacion` |
+| `CORS_ORIGENES` | No | Orígenes del frontend que pueden llamar al gateway. Por defecto `http://localhost:5173` |
 | `AUTENTICACION_URL`, `CLIENTES_URL`, ... | No | URL de cada microservicio, si no está en `localhost` (por ejemplo, al usar Docker) |
 
 ## Estructura
@@ -89,6 +102,7 @@ backend/api-gateway/
     │   ├── config/
     │   │   ├── JwtConfig.java                   validador del token (HS256)
     │   │   ├── SeguridadConfig.java             reglas de acceso por ruta
+    │   │   ├── CorsConfig.java                  orígenes del frontend permitidos (CORS)
     │   │   └── ManejadorErroresSeguridad.java   pasa los errores de seguridad al GlobalExceptionHandler
     │   ├── dto/
     │   │   └── ApiResponse.java                 formato de las respuestas
@@ -108,6 +122,9 @@ Con `ms-autenticacion` en el puerto 8081 y el gateway en el 8080:
 | 3 | `GET /api/autenticacion/roles` con token | 200 |
 | 4 | `PATCH /api/autenticacion/internal/usuarios/1/estado` con token | 403 `ACCESO_DENEGADO` |
 | 5 | `GET /api/autenticacion/roles` con token alterado | 401 `TOKEN_INVALIDO` |
+| 6 | `OPTIONS /api/autenticacion/login` con `Origin: http://localhost:5173` | 200 con `Access-Control-Allow-Origin` |
+| 7 | `OPTIONS /api/autenticacion/login` con un origen no permitido | 403 |
+| 8 | `GET /api/autenticacion/roles` sin token, con `Origin: http://localhost:5173` | 401 `TOKEN_REQUERIDO` con `Access-Control-Allow-Origin` |
 
 ## Problemas comunes
 
@@ -117,3 +134,4 @@ Con `ms-autenticacion` en el puerto 8081 y el gateway en el 8080:
 | 401 `TOKEN_INVALIDO` con un token recién obtenido | El gateway y `ms-autenticacion` usan claves distintas | Usar el mismo `JWT_SECRET` en ambos |
 | 500 con formato distinto a `ApiResponse` | El microservicio destino no está corriendo | Arrancarlo en su puerto |
 | `000` en curl o "conexión rechazada" en Postman | El gateway no está corriendo | `./mvnw spring-boot:run` en `backend/api-gateway` |
+| En el navegador: `blocked by CORS policy` | El origen del frontend no está permitido | Agregarlo en `CORS_ORIGENES` del `.env` y reiniciar el gateway |
