@@ -103,7 +103,8 @@ Cuando hay un error, `success` es `false`, `data` es `null` y `error` trae `code
 | 400 | `CODIGO_INCORRECTO` / `CODIGO_INVALIDO` | El código no coincide, o no hay uno vigente (RN-53) |
 | 400 | `PERMISO_EXCLUSIVO` / `CAMBIO_ROL_PROPIO` | Reglas de roles y permisos |
 | 401 | `CREDENCIALES_INVALIDAS` | Correo o contraseña incorrectos |
-| 401 | (sin cuerpo) | Falta el token, es inválido o venció |
+| 401 | `TOKEN_REQUERIDO` | La petición no trae token |
+| 401 | `TOKEN_INVALIDO` | El token es inválido, fue alterado o venció |
 | 403 | `ACCESO_DENEGADO` / `USUARIO_INACTIVO` | Sin el permiso necesario, o cuenta inactiva (RN-05) |
 | 404 | `USUARIO_NO_ENCONTRADO` / `RECURSO_NO_ENCONTRADO` / `IDENTIDAD_NO_VERIFICADA` / `RUTA_NO_ENCONTRADA` | No existe lo buscado |
 | 405 | `METODO_NO_PERMITIDO` | Método HTTP equivocado |
@@ -114,7 +115,7 @@ Cuando hay un error, `success` es `false`, `data` es `null` y `error` trae `code
 
 ```
 src/main/java/com/gimnasio/autenticacion/
-├── config/        PasswordConfig, JwtConfig, SeguridadConfig, OpenApiConfig, AdministradorInicial
+├── config/        PasswordConfig, JwtConfig, SeguridadConfig, ManejadorErroresSeguridad, OpenApiConfig, AdministradorInicial
 ├── controller/    AuthController, ContrasenaController, UsuarioController, UsuarioInternoController, RolController
 ├── service/       AuthService, JwtService, ContrasenaService, UsuarioService, RolService, TokenService, PermisoValidador
 ├── repository/    UsuarioRepository, RolRepository, PermisoRepository, TokenContrasenaRepository
