@@ -35,4 +35,10 @@ public class TokenService {
             throw new RuntimeException("El algoritmo SHA-256 no está disponible", e);
         }
     }
+
+    // Genera un código de 6 dígitos para la recuperación de contraseña
+    public String generarCodigo() {
+        int numero = random.nextInt(1000000); // número al azar entre 0 y 999999
+        return String.format("%06d", numero); // se completa con ceros a la izquierda hasta 6 dígitos
+    }
 }

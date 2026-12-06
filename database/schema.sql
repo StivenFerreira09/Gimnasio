@@ -1,8 +1,6 @@
 -- Sistema de Gestion de Gimnasio
--- DDL compatible con MySQL 8.0.16 o superior.
 -- Base de datos compartida por los microservicios: cada microservicio
--- escribe solo en sus propias tablas (documento de base de datos, seccion 33).
--- Orden: (1) 19 tablas por niveles, (2) 6 triggers, (3) datos semilla.
+-- escribe solo en sus propias tablas
 
 CREATE DATABASE IF NOT EXISTS gimnasio
     CHARACTER SET utf8mb4
@@ -109,8 +107,8 @@ CREATE TABLE rol_permiso (
   CHARACTER SET = utf8mb4
   COLLATE = utf8mb4_0900_ai_ci;
 
--- El correo identifica la cuenta para iniciar sesion (RN-51).
--- contrasena queda NULL hasta que el usuario la crea con el enlace (RN-56).
+-- El correo identifica la cuenta para iniciar sesion
+-- contrasena queda NULL hasta que el usuario la crea con el enlace
 CREATE TABLE usuario (
     id_usuario BIGINT AUTO_INCREMENT,
     id_rol BIGINT NOT NULL,
@@ -195,8 +193,8 @@ CREATE TABLE entrenador (
   CHARACTER SET = utf8mb4
   COLLATE = utf8mb4_0900_ai_ci;
 
--- Enlace de creacion de contrasena (RN-56) y codigo de recuperacion (RN-53).
--- Solo se guarda el hash del valor, nunca el valor en claro (RNF-11).
+-- Enlace de creacion de contrasena y codigo de recuperacion 
+-- Solo se guarda el hash del valor, nunca el valor en claro
 CREATE TABLE token_contrasena (
     id_token BIGINT AUTO_INCREMENT,
     id_usuario BIGINT NOT NULL,
@@ -315,7 +313,7 @@ CREATE TABLE inscripcion (
   CHARACTER SET = utf8mb4
   COLLATE = utf8mb4_0900_ai_ci;
 
--- Un solo aviso de vencimiento por membresia (RN-58).
+-- Un solo aviso de vencimiento por membresia 
 CREATE TABLE aviso_vencimiento (
     id_aviso BIGINT AUTO_INCREMENT,
     id_membresia BIGINT NOT NULL,
@@ -335,7 +333,7 @@ CREATE TABLE aviso_vencimiento (
 
 DELIMITER $$
 
--- Correspondencia rol <-> subtipo (RN-31), seccion 25.
+-- Correspondencia rol <-> subtipo 
 
 CREATE TRIGGER trg_cliente_bi
 BEFORE INSERT ON cliente
@@ -351,7 +349,7 @@ BEGIN
 
     IF v_rol IS NULL OR v_rol <> 'Cliente' THEN
         SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Solo un usuario con rol Cliente puede estar en cliente (RN-31)';
+            SET MESSAGE_TEXT = 'Solo un usuario con rol Cliente puede estar en cliente';
     END IF;
 END$$
 
@@ -369,7 +367,7 @@ BEGIN
 
     IF v_rol IS NULL OR v_rol <> 'Entrenador' THEN
         SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Solo un usuario con rol Entrenador puede estar en entrenador (RN-31)';
+            SET MESSAGE_TEXT = 'Solo un usuario con rol Entrenador puede estar en entrenador';
     END IF;
 END$$
 
@@ -410,7 +408,7 @@ BEGIN
     END IF;
 END$$
 
--- Unicidad condicional (RN-38, RN-42), seccion 29.3.
+-- Unicidad condicional
 
 CREATE TRIGGER trg_membresia_bi
 BEFORE INSERT ON membresia
@@ -434,7 +432,7 @@ BEGIN
 
         IF v_vigentes > 0 THEN
             SIGNAL SQLSTATE '45000'
-                SET MESSAGE_TEXT = 'El cliente ya tiene una membresia no reemplazada (RN-38)';
+                SET MESSAGE_TEXT = 'El cliente ya tiene una membresia no reemplazada';
         END IF;
     END IF;
 END$$
@@ -462,7 +460,7 @@ BEGIN
 
         IF v_activas > 0 THEN
             SIGNAL SQLSTATE '45000'
-                SET MESSAGE_TEXT = 'El cliente ya tiene una inscripcion activa en esta programacion (RN-42)';
+                SET MESSAGE_TEXT = 'El cliente ya tiene una inscripcion activa en esta programacion';
         END IF;
     END IF;
 END$$
@@ -470,7 +468,7 @@ END$$
 DELIMITER ;
 
 -- ============================================================
--- Datos semilla (seccion 31)
+-- Datos semilla 
 -- ============================================================
 
 INSERT INTO rol (nombre, descripcion) VALUES
@@ -597,13 +595,8 @@ SELECT r.id_rol, p.id_permiso
   )
  WHERE r.nombre = 'Cliente';
 
--- Dias de aviso de vencimiento: sugerencia inicial (RN-49, RN-54).
+-- Dias de aviso de vencimiento
 INSERT INTO configuracion (id_configuracion, dias_aviso_vencimiento) VALUES (1, 7);
 
--- Primer administrador (RES-11). Es la unica cuenta que se crea con contrasena.
--- Reemplace los valores entre < > y quite los comentarios. La contrasena debe
--- ser el hash generado por el backend (bcrypt o Argon2), nunca texto plano (RNF-01).
--- INSERT INTO usuario (id_rol, correo, contrasena, nombre, documento)
--- SELECT id_rol, '<correo_del_administrador>', '<hash_generado_por_el_backend>',
---        'Administrador inicial', '<documento>'
---   FROM rol WHERE nombre = 'Administrador';
+-- Primer administrador: no va en este script. Lo crea ms-autenticacion al arrancar
+-- con los datos ADMIN_* del archivo .env
