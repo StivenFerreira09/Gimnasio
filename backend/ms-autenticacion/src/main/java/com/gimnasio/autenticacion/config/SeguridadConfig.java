@@ -16,7 +16,8 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SeguridadConfig {
 
     @Bean
-    public SecurityFilterChain filtros(HttpSecurity http, JwtAuthenticationConverter convertidor) throws Exception {
+    public SecurityFilterChain filtros(HttpSecurity http, JwtAuthenticationConverter convertidor,
+            ManejadorErroresSeguridad manejadorErrores) throws Exception {
         return http
                 // CSRF se desactiva: aplica a formularios con sesión, y aquí se usa JWT
                 .csrf(csrf -> csrf.disable())
@@ -30,8 +31,16 @@ public class SeguridadConfig {
                         .permitAll()
                         // Todo lo demás exige un token válido, incluido /internal/**
                         .anyRequest().authenticated())
-                // Los tokens se validan con el JwtDecoder de JwtConfig
-                .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(convertidor)))
+                // Los tokens se validan con el JwtDecoder de JwtConfig.
+                // Si el token es inválido o venció, responde ManejadorErroresSeguridad (401 con
+                // ApiResponse)
+                .oauth2ResourceServer(oauth -> oauth
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(convertidor))
+                        .authenticationEntryPoint(manejadorErrores))
+                // Si falta el token (401), también responde ManejadorErroresSeguridad
+                .exceptionHandling(errores -> errores
+                        .authenticationEntryPoint(manejadorErrores)
+                        .accessDeniedHandler(manejadorErrores))
                 .build();
     }
 

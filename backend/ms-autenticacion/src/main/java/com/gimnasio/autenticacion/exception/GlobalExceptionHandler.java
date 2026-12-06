@@ -14,6 +14,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -209,6 +211,30 @@ public class GlobalExceptionHandler {
                                 "Un dato de la ruta no tiene el formato esperado.",
                                 detalles);
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(respuestaConError);
+        }
+
+        // Error 401: la petición no trae token.
+        // Llega desde ManejadorErroresSeguridad (paquete config), porque ocurre en los
+        // filtros de seguridad
+        @ExceptionHandler(InsufficientAuthenticationException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarTokenRequerido(InsufficientAuthenticationException ex) {
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "TOKEN_REQUERIDO",
+                                "Debe iniciar sesión para acceder a esta ruta.",
+                                new HashMap<>());
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(respuestaConError);
+        }
+
+        // Error 401: el token tiene una firma inválida, fue alterado o ya venció.
+        // Atrapa cualquier otro error de autenticación (el de arriba es más específico
+        // y tiene prioridad)
+        @ExceptionHandler(AuthenticationException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarTokenInvalido(AuthenticationException ex) {
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "TOKEN_INVALIDO",
+                                "El token no es válido o ya venció. Inicie sesión de nuevo.",
+                                new HashMap<>());
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(respuestaConError);
         }
 
         // Error 403: el usuario no tiene el permiso que exige la operación
