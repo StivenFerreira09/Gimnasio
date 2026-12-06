@@ -1,0 +1,51 @@
+/* Pantallas de acceso (login y recuperación de contraseña): tarjeta centrada sobre el fondo */
+.acceso {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espacio-3);
+  background: var(--color-fondo);
+}
+
+.acceso-tarjeta {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--espacio-5);
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  background: var(--color-superficie);
+}
+
+.acceso-logo {
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-titulo);
+  font-weight: 700;
+  font-style: italic;
+  color: var(--color-primario);
+  text-align: center;
+  margin-bottom: var(--espacio-3);
+}
+
+.acceso-tarjeta h1 {
+  font-size: var(--texto-titulo);
+  text-align: center;
+}
+
+.acceso-error {
+  padding: var(--espacio-2) var(--espacio-3);
+  margin-bottom: var(--espacio-3);
+  border-radius: var(--radio);
+  border: 1px solid var(--color-peligro);
+  background: var(--color-peligro-fondo);
+  color: var(--color-peligro);
+  font-size: var(--texto-pequeno);
+}
+
+.acceso-enlace {
+  margin-top: var(--espacio-3);
+  text-align: center;
+  font-size: var(--texto-pequeno);
+}

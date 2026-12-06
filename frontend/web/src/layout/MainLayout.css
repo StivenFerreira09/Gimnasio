@@ -1,0 +1,205 @@
+/* Estructura de las pantallas con sesión.
+   Se escribe primero para celular y luego se ajusta para computador (desde 768px). */
+
+.layout {
+  min-height: 100vh;
+}
+
+/* ---------- Menú lateral ---------- */
+.menu-lateral {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--espacio-4) var(--espacio-3);
+  background: var(--color-menu);
+  color: var(--color-texto-claro);
+  z-index: 20;
+  /* En celular empieza escondido a la izquierda */
+  transform: translateX(-100%);
+  transition: transform 0.2s ease;
+}
+
+.menu-lateral.abierto {
+  transform: translateX(0);
+}
+
+.menu-logo {
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-titulo);
+  font-weight: 700;
+  font-style: italic;
+  color: var(--color-primario);
+  margin-bottom: var(--espacio-4);
+}
+
+.menu-usuario {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin-bottom: var(--espacio-4);
+}
+
+.menu-usuario-nombre {
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
+  color: var(--color-texto-claro);
+}
+
+.menu-usuario-rol {
+  font-size: var(--texto-pequeno);
+  color: var(--color-texto-suave);
+}
+
+.menu-opciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  flex: 1;
+  overflow-y: auto;
+}
+
+.menu-opcion {
+  display: block;
+  padding: var(--espacio-2) var(--espacio-3);
+  border: none;
+  border-radius: var(--radio);
+  background: none;
+  color: var(--color-texto-menu);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu-opcion:hover,
+.menu-opcion.activa {
+  background: var(--color-menu-activo);
+  color: var(--color-primario);
+}
+
+.menu-salir {
+  margin-top: var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--color-peligro);
+  border-radius: var(--radio);
+  background: none;
+  color: var(--color-peligro);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Fondo oscuro detrás del menú abierto (solo celular) */
+.menu-fondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 10;
+}
+
+/* ---------- Avatar con iniciales ---------- */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  font-family: var(--fuente-titulos);
+  font-weight: 700;
+  font-size: var(--texto-pequeno);
+  flex-shrink: 0;
+}
+
+/* ---------- Encabezado y contenido ---------- */
+.encabezado {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-3);
+  background: var(--color-menu);
+  color: var(--color-texto-claro);
+}
+
+.encabezado-marca {
+  flex: 1;
+  font-family: var(--fuente-titulos);
+  font-style: italic;
+  font-weight: 700;
+  color: var(--color-primario);
+}
+
+.boton-menu {
+  border: none;
+  background: none;
+  color: var(--color-texto-claro);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.contenido {
+  padding: var(--espacio-3);
+}
+
+/* Deja espacio para que la barra inferior no tape el contenido */
+.con-barra-inferior .contenido {
+  padding-bottom: 80px;
+}
+
+/* ---------- Barra inferior (Cliente y Entrenador en celular) ---------- */
+.barra-inferior {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  background: var(--color-menu);
+  z-index: 5;
+}
+
+.barra-inferior .menu-opcion {
+  flex: 1;
+  padding: var(--espacio-3) var(--espacio-1);
+  border-radius: 0;
+  text-align: center;
+  font-size: var(--texto-pequeno);
+}
+
+/* ---------- Computador (desde 768px) ---------- */
+@media (min-width: 768px) {
+  /* El menú lateral queda siempre visible */
+  .menu-lateral {
+    transform: none;
+  }
+
+  .layout-principal {
+    margin-left: 260px;
+  }
+
+  /* En computador no hacen falta el botón ☰, la marca repetida ni la barra inferior */
+  .boton-menu,
+  .encabezado-marca,
+  .barra-inferior,
+  .menu-fondo {
+    display: none;
+  }
+
+  .encabezado {
+    justify-content: flex-end;
+    background: var(--color-superficie);
+    border-bottom: 1px solid var(--color-borde);
+  }
+
+  .contenido {
+    padding: var(--espacio-5);
+  }
+
+  .con-barra-inferior .contenido {
+    padding-bottom: var(--espacio-5);
+  }
+}
