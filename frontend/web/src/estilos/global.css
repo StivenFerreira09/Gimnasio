@@ -1,0 +1,27 @@
+/* Estilos generales que aplican a toda la aplicación */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fuente);
+  font-size: var(--texto-normal);
+  color: var(--color-texto);
+  background: var(--color-fondo);
+}
+
+/* Títulos con Poppins, como en Figma */
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--espacio-3);
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
+}
+
+a {
+  color: var(--color-enlace);
+}
