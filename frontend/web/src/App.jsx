@@ -5,12 +5,14 @@ import { OPCIONES_MENU } from './layout/menu.js'
 import Login from './paginas/acceso/Login.jsx'
 import RecuperarContrasena from './paginas/acceso/RecuperarContrasena.jsx'
 import EnConstruccion from './paginas/general/EnConstruccion.jsx'
+import RolesPermisos from './paginas/usuarios/RolesPermisos.jsx'
 
 // Pantallas reales ya construidas: ruta -> componente.
 // Cada responsable agrega aquí su pantalla cuando la termine; las rutas que no estén
 // en esta lista muestran "En construcción".
 const PANTALLAS = {
   // '/clientes': <Clientes />,
+  '/roles': <RolesPermisos />,
 }
 
 // Todas las rutas de la aplicación
