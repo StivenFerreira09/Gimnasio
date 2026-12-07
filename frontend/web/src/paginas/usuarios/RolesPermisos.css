@@ -1,0 +1,165 @@
+/* Roles y permisos */
+.roles-mensaje {
+  color: var(--color-texto-suave);
+}
+
+/* Título y botón "Guardar cambios" */
+.roles-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-4);
+}
+
+.roles-encabezado h1 {
+  margin: 0;
+  font-size: var(--texto-titulo);
+  font-weight: 700;
+}
+
+.roles .aviso-error {
+  margin-bottom: var(--espacio-3);
+}
+
+/* ---------- Pestañas de roles ---------- */
+.roles-pestanas {
+  display: flex;
+  gap: var(--espacio-1);
+  max-width: 100%;
+  width: fit-content;
+  margin-bottom: var(--espacio-4);
+  padding: var(--espacio-1);
+  overflow-x: auto; /* en celular se desplazan de lado si no caben */
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+}
+
+.roles-pestana {
+  padding: 8px 14px;
+  border: none;
+  border-radius: var(--radio);
+  background: none;
+  color: var(--color-texto-suave);
+  font: inherit;
+  font-size: var(--texto-pequeno);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.roles-pestana.activa {
+  background: var(--color-fondo);
+  color: var(--color-texto);
+}
+
+/* Columnas fijas */
+.roles-grupos {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
+  gap: var(--espacio-3);
+}
+
+.roles-grupo {
+  margin: 0;
+  padding: var(--espacio-4) 20px 20px;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: var(--color-superficie);
+}
+
+/* El título de la tarjeta (legend) se pone dentro del borde */
+.roles-grupo legend {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--espacio-2);
+  padding: 0;
+  font-family: var(--fuente-titulos);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.roles-permiso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  clear: both;
+  padding: 5px 0;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.roles-nota {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-pequeno);
+}
+
+/* Casilla con el estilo de Figma: borde gris y verde con ✓ cuando está marcada */
+.roles-permiso input {
+  flex-shrink: 0;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  border: 1.5px solid var(--color-borde-fuerte);
+  border-radius: 4px;
+  background: var(--color-fondo);
+  cursor: pointer;
+}
+
+.roles-permiso input:checked {
+  border-color: var(--color-primario);
+  background: var(--color-primario);
+}
+
+/* El ✓ se dibuja con dos bordes de un rectángulo girado */
+.roles-permiso input:checked::after {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 9px;
+  margin: 1px 0 0 5px;
+  border: solid var(--color-texto-sobre-primario);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.roles-permiso input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.roles-permiso input:focus-visible {
+  outline: 2px solid var(--color-enlace);
+  outline-offset: 2px;
+}
+
+/* Aviso de éxito flotante abajo a la derecha */
+.roles-aviso-flotante {
+  position: fixed;
+  right: var(--espacio-4);
+  bottom: var(--espacio-4);
+  left: var(--espacio-4);
+  max-width: 420px;
+  margin-left: auto;
+}
+
+/* ---------- Computador (desde 768px) ---------- */
+@media (min-width: 768px) {
+  .roles-encabezado h1 {
+    font-size: 2rem;
+  }
+
+  .roles-grupos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---------- Pantalla ancha (desde 1200px): las 4 tarjetas en una fila ---------- */
+@media (min-width: 1200px) {
+  .roles-grupos {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

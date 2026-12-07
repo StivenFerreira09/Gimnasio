@@ -47,6 +47,7 @@ src/
 ├── assets/                  imágenes e íconos descargados de Figma
 └── paginas/
     ├── acceso/              A. Login y recuperación de contraseña (panel con foto: AccesoLayout)
+    ├── usuarios/            G. Roles y permisos (permisos.js: textos y grupos de cada permiso)
     └── general/             EnConstruccion: pantalla provisional
 ```
 
