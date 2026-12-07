@@ -1,51 +1,180 @@
-/* Pantallas de acceso (login y recuperación de contraseña): tarjeta centrada sobre el fondo */
+/* Pantallas de acceso: panel de marca + tarjeta del formulario.
+   Se escribe primero para celular y luego se ajusta para computador (desde 768px). */
+
 .acceso {
   min-height: 100vh;
   display: flex;
+  background: var(--color-fondo);
+}
+
+/* ---------- Panel de marca (solo computador) ---------- */
+.acceso-panel {
+  display: none;
+}
+
+.acceso-panel-lema {
+  margin-top: auto;
+}
+
+/* Barra verde encima del lema */
+.acceso-panel-barra {
+  display: block;
+  width: 72px;
+  height: 8px;
+  margin-bottom: var(--espacio-4);
+  border-radius: 4px;
+  background: var(--color-primario);
+}
+
+.acceso-panel-lema p {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 40px;
+  color: var(--color-texto-claro);
+}
+
+/* ---------- Formulario ---------- */
+.acceso-contenido {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: var(--espacio-4);
   padding: var(--espacio-3);
-  background: var(--color-fondo);
 }
 
 .acceso-tarjeta {
   width: 100%;
-  max-width: 400px;
+  max-width: 440px;
   display: flex;
   flex-direction: column;
-  padding: var(--espacio-5);
+  gap: 20px;
+  padding: var(--espacio-4);
   border: 1px solid var(--color-borde);
   border-radius: 12px;
   background: var(--color-superficie);
 }
 
-.acceso-logo {
-  font-family: var(--fuente-titulos);
-  font-size: var(--texto-titulo);
-  font-weight: 700;
-  font-style: italic;
-  color: var(--color-primario);
-  text-align: center;
-  margin-bottom: var(--espacio-3);
-}
-
 .acceso-tarjeta h1 {
-  font-size: var(--texto-titulo);
-  text-align: center;
+  margin: 0;
+  font-size: 26px;
+  line-height: 32px;
 }
 
-.acceso-error {
-  padding: var(--espacio-2) var(--espacio-3);
-  margin-bottom: var(--espacio-3);
-  border-radius: var(--radio);
-  border: 1px solid var(--color-peligro);
-  background: var(--color-peligro-fondo);
-  color: var(--color-peligro);
-  font-size: var(--texto-pequeno);
+/* Texto explicativo debajo del título */
+.acceso-descripcion {
+  margin: 0;
+  color: var(--color-texto-suave);
+  line-height: 20px;
 }
 
+/* Enlaces de texto: "¿Olvidaste tu contraseña?", "Volver a iniciar sesión", "Reenviar código" */
 .acceso-enlace {
-  margin-top: var(--espacio-3);
-  text-align: center;
-  font-size: var(--texto-pequeno);
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-enlace);
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-normal);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.acceso-enlace:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.acceso-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Nota pequeña al final de la tarjeta */
+.acceso-nota {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-texto-suave);
+}
+
+/* Los campos dentro de la tarjeta usan el espacio de la tarjeta, no su propio margen */
+.acceso-tarjeta .campo {
+  margin-bottom: 0;
+}
+
+/* Aviso flotante abajo a la derecha (por ejemplo, "Contraseña actualizada") */
+.acceso-aviso-flotante {
+  position: fixed;
+  right: var(--espacio-4);
+  bottom: var(--espacio-4);
+  left: var(--espacio-4);
+  max-width: 420px;
+  margin-left: auto;
+}
+
+/* ---------- Computador (desde 768px) ---------- */
+@media (min-width: 768px) {
+  .acceso-panel {
+    display: flex;
+    flex-direction: column;
+    width: 43%;
+    max-width: 620px;
+    padding: 56px 64px;
+    background-size: cover;
+    background-position: center;
+    /* Oscurece la foto hacia abajo para que el lema se lea bien, como en Figma */
+    box-shadow: inset 0 -400px 300px -200px rgba(9, 11, 13, 0.94);
+  }
+
+  .acceso-logo-movil {
+    display: none;
+  }
+
+  .acceso-tarjeta {
+    padding: 40px;
+  }
+}
+
+/* ---------- Indicador de pasos (recuperar contraseña) ---------- */
+.pasos {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pasos-barra {
+  width: 56px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-borde);
+}
+
+.pasos-barra.completa {
+  background: var(--color-primario);
+}
+
+.pasos-texto {
+  margin-left: var(--espacio-1);
+  font-size: 0.75rem;
+  color: var(--color-texto-suave);
+}
+
+/* Vencimiento e intentos debajo de las casillas del código */
+.acceso-detalle {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-texto-suave);
+}
+
+/* El formulario ordena sus elementos con el mismo espacio de la tarjeta */
+.acceso-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }

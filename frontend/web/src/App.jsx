@@ -3,6 +3,7 @@ import RutaProtegida from './rutas/RutaProtegida.jsx'
 import MainLayout from './layout/MainLayout.jsx'
 import { OPCIONES_MENU } from './layout/menu.js'
 import Login from './paginas/acceso/Login.jsx'
+import RecuperarContrasena from './paginas/acceso/RecuperarContrasena.jsx'
 import EnConstruccion from './paginas/general/EnConstruccion.jsx'
 
 // Pantallas reales ya construidas: ruta -> componente.
@@ -18,10 +19,7 @@ function App() {
     <Routes>
       {/* Rutas públicas: no exigen sesión */}
       <Route path="/login" element={<Login />} />
-      <Route
-        path="/recuperar-contrasena"
-        element={<EnConstruccion titulo="Recuperar contraseña" />}
-      />
+      <Route path="/recuperar-contrasena" element={<RecuperarContrasena />} />
 
       {/* Rutas con sesión: primero se exige sesión, luego se muestra el menú (MainLayout),
           y cada pantalla exige que el rol del usuario esté en su lista del menú */}

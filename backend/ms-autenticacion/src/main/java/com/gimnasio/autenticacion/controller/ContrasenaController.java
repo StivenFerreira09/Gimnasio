@@ -11,6 +11,7 @@ import com.gimnasio.autenticacion.dto.ApiResponse;
 import com.gimnasio.autenticacion.dto.CrearContrasenaRequest;
 import com.gimnasio.autenticacion.dto.RestablecerContrasenaRequest;
 import com.gimnasio.autenticacion.dto.SolicitarCodigoRequest;
+import com.gimnasio.autenticacion.dto.VerificarCodigoRequest;
 import com.gimnasio.autenticacion.service.ContrasenaService;
 
 import jakarta.validation.Valid;
@@ -42,6 +43,15 @@ public class ContrasenaController {
         contrasenaService.solicitarCodigo(datos);
         ApiResponse<String> respuestaExitosa = new ApiResponse<>(
                 "Se envió un código de verificación al correo registrado. Vence en 15 minutos.");
+        return ResponseEntity.status(HttpStatus.OK).body(respuestaExitosa); // 200 OK
+    }
+
+    // verifica el código sin cambiar la contraseña (paso 2 del frontend)
+    @PostMapping("/recuperar/verificar")
+    public ResponseEntity<ApiResponse<String>> verificarCodigo(@RequestBody @Valid VerificarCodigoRequest datos) {
+        contrasenaService.verificarCodigo(datos);
+        ApiResponse<String> respuestaExitosa = new ApiResponse<>(
+                "Código verificado. Ya puede crear la nueva contraseña.");
         return ResponseEntity.status(HttpStatus.OK).body(respuestaExitosa); // 200 OK
     }
 

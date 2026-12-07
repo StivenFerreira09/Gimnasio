@@ -28,11 +28,6 @@
 }
 
 .menu-logo {
-  font-family: var(--fuente-titulos);
-  font-size: var(--texto-titulo);
-  font-weight: 700;
-  font-style: italic;
-  color: var(--color-primario);
   margin-bottom: var(--espacio-4);
 }
 
@@ -128,10 +123,11 @@
 
 .encabezado-marca {
   flex: 1;
-  font-family: var(--fuente-titulos);
-  font-style: italic;
-  font-weight: 700;
-  color: var(--color-primario);
+}
+
+/* En el encabezado del celular el logo va más pequeño */
+.encabezado-marca .logo-texto {
+  font-size: 20px;
 }
 
 .boton-menu {

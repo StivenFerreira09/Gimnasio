@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexto/AuthContext.jsx'
 import { opcionesDelRol, usaBarraInferior } from './menu.js'
 import './MainLayout.css'
+import Logo from '../componentes/Logo.jsx'
 
 // Iniciales del nombre para el avatar: "Ana Martínez" -> "AM"
 function obtenerIniciales(nombre) {
@@ -38,7 +39,9 @@ function MainLayout() {
     <div className={barraInferior ? 'layout con-barra-inferior' : 'layout'}>
       {/* Menú lateral */}
       <aside className={menuAbierto ? 'menu-lateral abierto' : 'menu-lateral'}>
-        <div className="menu-logo">Gymrat</div>
+        <div className="menu-logo">
+          <Logo />
+        </div>
 
         <div className="menu-usuario">
           <span className="avatar">{obtenerIniciales(sesion.nombre)}</span>
@@ -81,7 +84,9 @@ function MainLayout() {
               ☰
             </button>
           )}
-          <span className="encabezado-marca">Gymrat</span>
+          <span className="encabezado-marca">
+            <Logo />
+          </span>
           <span className="avatar">{obtenerIniciales(sesion.nombre)}</span>
         </header>
 

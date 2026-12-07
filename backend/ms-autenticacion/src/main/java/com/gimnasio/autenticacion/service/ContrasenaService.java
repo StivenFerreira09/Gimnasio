@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.gimnasio.autenticacion.dto.CrearContrasenaRequest;
 import com.gimnasio.autenticacion.dto.RestablecerContrasenaRequest;
 import com.gimnasio.autenticacion.dto.SolicitarCodigoRequest;
+import com.gimnasio.autenticacion.dto.VerificarCodigoRequest;
 import com.gimnasio.autenticacion.entity.TipoToken;
 import com.gimnasio.autenticacion.entity.TokenContrasena;
 import com.gimnasio.autenticacion.entity.Usuario;
@@ -107,6 +108,21 @@ public class ContrasenaService {
         // 4. PENDIENTE: enviar el código a ms-notificaciones para que llegue al correo
     }
 
+    // Verifica el código de recuperación sin cambiar la contraseña (paso 2 del
+    // frontend).
+    // Si es correcto, el código sigue vigente para usarlo al restablecer la
+    // contraseña.
+    // noRollbackFor: si el código es incorrecto, el intento fallido SÍ debe quedar
+    // guardado aunque se lance la excepción.
+    @Transactional(noRollbackFor = { CodigoIncorrectoException.class, CodigoInvalidoException.class })
+    public void verificarCodigo(VerificarCodigoRequest datos) {
+        // 1. El correo debe pertenecer a una cuenta registrada
+        Usuario usuario = buscarUsuarioPorCorreo(datos.getCorreo());
+
+        // 2. Se valida el código; si es incorrecto se descuenta un intento
+        validarCodigo(usuario, datos.getCodigo());
+    }
+
     // Cambia la contraseña con el código de recuperación
     // noRollbackFor: si el código es incorrecto, el intento fallido SÍ debe quedar
     // guardado
@@ -119,27 +135,45 @@ public class ContrasenaService {
             throw new ContrasenasNoCoincidenException();
         }
 
-        String correo = datos.getCorreo().trim().toLowerCase();
-
         // 2. El correo debe pertenecer a una cuenta registrada
-        Usuario usuario = usuarioRepository.findByCorreo(correo)
-                .orElseThrow(() -> new IdentidadNoVerificadaException());
+        Usuario usuario = buscarUsuarioPorCorreo(datos.getCorreo());
 
-        // 3. Se busca el código más reciente sin usar
+        // 3. Se valida el código otra vez: pudo vencer después de verificarlo
+        TokenContrasena token = validarCodigo(usuario, datos.getCodigo());
+
+        // 4. Se guarda la nueva contraseña con BCrypt
+        usuario.setContrasena(passwordEncoder.encode(datos.getContrasena()));
+        usuarioRepository.save(usuario);
+
+        // 5. Se marca el código como usado: es de un solo uso
+        token.setFechaUso(LocalDateTime.now());
+        tokenContrasenaRepository.save(token);
+    }
+
+    // Busca la cuenta por correo (sin espacios y en minúsculas)
+    private Usuario buscarUsuarioPorCorreo(String correoEscrito) {
+        String correo = correoEscrito.trim().toLowerCase();
+        return usuarioRepository.findByCorreo(correo)
+                .orElseThrow(() -> new IdentidadNoVerificadaException());
+    }
+
+    // Valida el código de recuperación más reciente del usuario y lo devuelve.
+    // La usan verificarCodigo y restablecerContrasena, así las reglas están en un
+    // solo lugar
+    private TokenContrasena validarCodigo(Usuario usuario, String codigo) {
+        // 1. Se busca el código más reciente sin usar
         TokenContrasena token = tokenContrasenaRepository
                 .findFirstByUsuario_IdUsuarioAndTipoAndFechaUsoIsNullOrderByFechaCreacionDesc(
                         usuario.getIdUsuario(), TipoToken.Recuperacion)
                 .orElseThrow(() -> new CodigoInvalidoException());
 
-        LocalDateTime ahora = LocalDateTime.now();
-
-        // 4. No puede estar vencido ni haber agotado los 3 intentos
-        if (token.getFechaExpiracion().isBefore(ahora) || token.getIntentosFallidos() >= 3) {
+        // 2. No puede estar vencido ni haber agotado los 3 intentos
+        if (token.getFechaExpiracion().isBefore(LocalDateTime.now()) || token.getIntentosFallidos() >= 3) {
             throw new CodigoInvalidoException();
         }
 
-        // 5. Se compara el código escrito con el hash guardado
-        if (!passwordEncoder.matches(datos.getCodigo(), token.getTokenHash())) {
+        // 3. Se compara el código escrito con el hash guardado
+        if (!passwordEncoder.matches(codigo, token.getTokenHash())) {
             int intentos = token.getIntentosFallidos() + 1;
             token.setIntentosFallidos(intentos);
             tokenContrasenaRepository.save(token);
@@ -151,12 +185,6 @@ public class ContrasenaService {
             throw new CodigoIncorrectoException(3 - intentos);
         }
 
-        // 6. Se guarda la nueva contraseña con BCrypt
-        usuario.setContrasena(passwordEncoder.encode(datos.getContrasena()));
-        usuarioRepository.save(usuario);
-
-        // 7. Se marca el código como usado: es de un solo uso
-        token.setFechaUso(ahora);
-        tokenContrasenaRepository.save(token);
+        return token;
     }
 }

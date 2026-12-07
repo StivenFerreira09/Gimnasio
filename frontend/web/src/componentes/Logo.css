@@ -1,0 +1,22 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Cuadro verde con el ícono de la pesa */
+.logo-marca {
+  display: inline-flex;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--color-primario);
+}
+
+.logo-texto {
+  font-family: var(--fuente);
+  font-size: 26px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 32px;
+  color: var(--color-texto-claro);
+}
