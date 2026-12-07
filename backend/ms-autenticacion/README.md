@@ -52,6 +52,7 @@ Las rutas son las del microservicio. Desde el frontend, a través del gateway, l
 | `POST /login` | Valida correo y contraseña y devuelve el token JWT con el rol y los permisos | RF-25 |
 | `POST /contrasena/crear` | Crea la contraseña con el token del enlace del correo (24 horas, un solo uso) | RF-40 |
 | `POST /contrasena/recuperar/solicitar` | Genera el código de recuperación (15 minutos) | RF-27 |
+| `POST /contrasena/recuperar/verificar` | Verifica el código sin cambiar la contraseña; si es incorrecto, cuenta como intento | RF-27 |
 | `POST /contrasena/recuperar/restablecer` | Cambia la contraseña con el código (máximo 3 intentos) | RF-27 |
 
 Cerrar sesión (RF-26) no tiene endpoint: el frontend borra el token.

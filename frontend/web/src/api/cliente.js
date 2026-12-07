@@ -43,4 +43,22 @@ export function obtenerMensajeError(error) {
   return 'No se pudo conectar con el servidor. Intente de nuevo más tarde.'
 }
 
+// Saca el código de error que envía el backend (error.code), por ejemplo "CODIGO_INCORRECTO".
+// Sirve para decidir qué hacer en la pantalla según el tipo de error.
+export function obtenerCodigoError(error) {
+  if (error.response && error.response.data && error.response.data.error) {
+    return error.response.data.error.code
+  }
+  return null
+}
+
+// Saca los errores por campo que envía el backend (error.details), por ejemplo
+// { contrasena: "La contraseña debe tener entre 8 y 20 caracteres" }
+export function obtenerDetallesError(error) {
+  if (error.response && error.response.data && error.response.data.error) {
+    return error.response.data.error.details || {}
+  }
+  return {}
+}
+
 export default cliente

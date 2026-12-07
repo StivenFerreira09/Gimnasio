@@ -1,21 +1,28 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexto/AuthContext.jsx'
 import { obtenerMensajeError } from '../../api/cliente.js'
 import { rutaInicial } from '../../rutas/rutaInicial.js'
 import Boton from '../../componentes/Boton.jsx'
 import CampoTexto from '../../componentes/CampoTexto.jsx'
-import './Acceso.css'
+import Aviso from '../../componentes/Aviso.jsx'
+import AccesoLayout from './AccesoLayout.jsx'
 
-// A1. Iniciar sesión  y A2. Error de credenciales
+// Iniciar sesión, Error de credenciales
+// y Aviso de contraseña actualizada (llega desde Recuperar contraseña)
 function Login() {
   const { sesion, iniciarSesion } = useAuth()
   const navegar = useNavigate()
+  const ubicacion = useLocation()
+
+  // Si viene de recuperar la contraseña, trae el correo y el mensaje de éxito
+  const datosRecibidos = ubicacion.state || {}
 
   // Datos del formulario y estado de la pantalla
-  const [correo, setCorreo] = useState('')
+  const [correo, setCorreo] = useState(datosRecibidos.correo || '')
   const [contrasena, setContrasena] = useState('')
   const [error, setError] = useState('') // mensaje que devuelve el backend
+  const [exito, setExito] = useState(datosRecibidos.mensaje || '') 
   const [cargando, setCargando] = useState(false) // evita enviar dos veces
 
   // Si ya hay sesión, no tiene sentido mostrar el login: va a la pantalla inicial de su rol
@@ -26,6 +33,7 @@ function Login() {
   async function enviar(evento) {
     evento.preventDefault() // evita que el formulario recargue la página
     setError('')
+    setExito('')
     setCargando(true)
     try {
       const nuevaSesion = await iniciarSesion(correo, contrasena)
@@ -39,17 +47,18 @@ function Login() {
   }
 
   return (
-    <div className="acceso">
-      <form className="acceso-tarjeta" onSubmit={enviar}>
-        <div className="acceso-logo">Gymrat</div>
+    <AccesoLayout>
+      <form className="acceso-formulario" onSubmit={enviar}>
         <h1>Iniciar sesión</h1>
+        <p className="acceso-descripcion">Ingresa con tu correo electrónico y contraseña.</p>
 
-        {error && <div className="acceso-error">{error}</div>}
+        {error && <Aviso tipo="error">{error}</Aviso>}
 
         <CampoTexto
           id="correo"
-          etiqueta="Correo"
+          etiqueta="Correo electrónico"
           type="email"
+          placeholder="nombre@ejemplo.com"
           value={correo}
           onChange={(e) => setCorreo(e.target.value)}
           autoComplete="email"
@@ -65,15 +74,23 @@ function Login() {
           required
         />
 
+        <Link className="acceso-enlace" to="/recuperar-contrasena">
+          ¿Olvidaste tu contraseña?
+        </Link>
+
         <Boton type="submit" disabled={cargando}>
           {cargando ? 'Ingresando...' : 'Ingresar'}
         </Boton>
 
-        <Link className="acceso-enlace" to="/recuperar-contrasena">
-          ¿Olvidaste tu contraseña?
-        </Link>
+        <p className="acceso-nota">Las cuentas las crea el gimnasio; no hay registro público.</p>
       </form>
-    </div>
+
+      {exito && (
+        <Aviso tipo="exito" alCerrar={() => setExito('')} className="acceso-aviso-flotante">
+          {exito}
+        </Aviso>
+      )}
+    </AccesoLayout>
   )
 }
 

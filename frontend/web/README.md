@@ -43,9 +43,10 @@ src/
 ├── layout/
 │   ├── menu.js              opciones del menú y roles que las ven
 │   └── MainLayout.jsx       menú lateral, encabezado y barra inferior
-├── componentes/             piezas reutilizables (Boton, CampoTexto)
+├── componentes/             piezas reutilizables (Boton, CampoTexto, CampoCodigo, Aviso, Logo)
+├── assets/                  imágenes e íconos descargados de Figma
 └── paginas/
-    ├── acceso/              A. Login (y luego la recuperación de contraseña)
+    ├── acceso/              A. Login y recuperación de contraseña (panel con foto: AccesoLayout)
     └── general/             EnConstruccion: pantalla provisional
 ```
 
@@ -81,11 +82,15 @@ src/
 | --- | --- | --- |
 | `Boton` | Botones de acción | `variante`: `primario` (verde, por defecto), `secundario` o `peligro`; además las de un `<button>` (`type`, `onClick`, `disabled`...) |
 | `CampoTexto` | Campo de formulario con etiqueta | `id`, `etiqueta`, `error` (texto en rojo debajo); además las de un `<input>` (`type`, `value`, `onChange`, `required`...) |
+| `CampoCodigo` | Código de varios dígitos, una casilla por dígito | `valor`, `alCambiar`, `conError`, `longitud` (6 por defecto) |
+| `Aviso` | Mensaje de éxito, error o información | `tipo`: `exito`, `error` o `info`; `alCerrar` (muestra la ✕); `className` |
+| `Logo` | Logo de Gymrat con el ícono de la pesa | — |
 
 ```jsx
 <CampoTexto id="correo" etiqueta="Correo" type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} />
 <Boton type="submit">Guardar</Boton>
 <Boton variante="peligro" onClick={desactivar}>Desactivar</Boton>
+<Aviso tipo="exito" alCerrar={() => setMensaje('')}>Cliente registrado.</Aviso>
 ```
 
 ## Reglas
@@ -93,8 +98,9 @@ src/
 - Los colores, fuentes y espacios se toman de `estilos/variables.css`; no se escriben códigos de color en las pantallas. Si en Figma cambia un color, se cambia solo en ese archivo.
 - Ocultar un botón con `tienePermiso(...)` mejora la experiencia, pero la seguridad la hace siempre el backend.
 - El corte entre celular y computador es `768px` en todos los `.css`.
-- Los mensajes de error se muestran con `obtenerMensajeError(error)`, que toma el texto que envía el backend en `ApiResponse`.
+- Los mensajes de error se muestran con `obtenerMensajeError(error)`, que toma el texto que envía el backend en `ApiResponse`. Para decidir qué hacer según el error están `obtenerCodigoError(error)` (por ejemplo `"CODIGO_INCORRECTO"`) y `obtenerDetallesError(error)` (errores por campo).
 
 ## Pendiente
 
-- Igualar con Figma el menú (íconos en cada opción, tarjeta del usuario abajo, ícono del logo) y el login (foto lateral y texto "Las cuentas las crea el gimnasio; no hay registro público").
+- Igualar con Figma el menú: íconos en cada opción y tarjeta del usuario abajo.
+- El código de recuperación todavía no llega al correo: falta la integración con `ms-notificaciones`.

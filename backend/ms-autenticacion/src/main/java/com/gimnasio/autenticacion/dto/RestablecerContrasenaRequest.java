@@ -20,7 +20,7 @@ public class RestablecerContrasenaRequest {
 
     // Nueva contraseña: mismas reglas que al crearla
     @NotBlank
-    @Size(max = 15)
+    @Size(min = 8, max = 20, message = "La contraseña debe tener entre 8 y 20 caracteres")
     private String contrasena;
 
     // Confirmación: debe ser igual a la contraseña

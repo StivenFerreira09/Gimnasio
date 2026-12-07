@@ -1,0 +1,54 @@
+/* Aviso: borde y fondo según el tipo */
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-2);
+  padding: 12px var(--espacio-3);
+  border: 1px solid;
+  border-radius: var(--radio);
+  font-size: var(--texto-pequeno);
+  line-height: 18px;
+}
+
+.aviso-exito {
+  border-color: var(--color-exito);
+  background: var(--color-exito-fondo);
+}
+
+.aviso-error {
+  border-color: var(--color-peligro);
+  background: var(--color-peligro-fondo);
+}
+
+.aviso-info {
+  border-color: var(--color-enlace);
+  background: var(--color-info-fondo);
+}
+
+.aviso-icono {
+  font-weight: 700;
+}
+
+.aviso-exito .aviso-icono {
+  color: var(--color-exito);
+}
+
+.aviso-error .aviso-icono {
+  color: var(--color-peligro);
+}
+
+.aviso-info .aviso-icono {
+  color: var(--color-enlace);
+}
+
+.aviso-texto {
+  flex: 1;
+  color: var(--color-texto);
+}
+
+.aviso-cerrar {
+  border: none;
+  background: none;
+  color: var(--color-texto-suave);
+  cursor: pointer;
+}
