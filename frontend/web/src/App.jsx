@@ -8,6 +8,7 @@ import EnConstruccion from './paginas/general/EnConstruccion.jsx'
 import RolesPermisos from './paginas/usuarios/RolesPermisos.jsx'
 import Usuarios from './paginas/usuarios/Usuarios.jsx'
 import UsuarioDetalle from './paginas/usuarios/UsuarioDetalle.jsx'
+import RegistrarAdministrativo from './paginas/usuarios/RegistrarAdministrativo.jsx'
 
 // Pantallas reales ya construidas: ruta -> componente.
 // Cada responsable agrega aquí su pantalla cuando la termine; las rutas que no estén
@@ -42,6 +43,7 @@ function App() {
           {/* Pantallas que no están en el menú (detalles). El menú marca la opción padre:
               en /usuarios/5 queda resaltado "Usuarios" */}
           <Route element={<RutaProtegida rolesPermitidos={['Administrador']} />}>
+            <Route path="/usuarios/registrar" element={<RegistrarAdministrativo />} />
             <Route path="/usuarios/:idUsuario" element={<UsuarioDetalle />} />
           </Route>
         </Route>

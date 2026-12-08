@@ -50,7 +50,8 @@
 }
 
 .usuarios-tabla thead {
-  display: none; /* en celular los títulos van dentro de cada tarjeta */
+  display: none;
+  /* en celular los títulos van dentro de cada tarjeta */
 }
 
 .usuarios-tabla tr {
@@ -68,12 +69,14 @@
   justify-content: space-between;
   gap: var(--espacio-3);
   padding: 4px 0;
-  overflow-wrap: anywhere; /* los correos largos bajan de línea */
+  overflow-wrap: anywhere;
+  /* los correos largos bajan de línea */
 }
 
 .usuarios-tabla td[data-etiqueta]::before {
   content: attr(data-etiqueta);
-  flex-shrink: 0; /* la etiqueta no se parte aunque el dato sea largo */
+  flex-shrink: 0;
+  /* la etiqueta no se parte aunque el dato sea largo */
   color: var(--color-texto-suave);
   font-size: var(--texto-pequeno);
 }
@@ -207,8 +210,40 @@
   margin-left: auto;
 }
 
+/* ---------- Registrar administrador o recepcionista ---------- */
+/* El formulario ocupa todo el ancho; en celular, un campo debajo del otro */
+.usuarios-tarjeta.usuarios-formulario {
+  max-width: none;
+}
+
+.usuarios-campos {
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: 20px;
+}
+
+/* Ayuda debajo del correo: se sube para quedar pegada al campo */
+.usuarios-ayuda-campo {
+  margin-top: calc(-1 * var(--espacio-2));
+}
+
+.usuarios-botones-formulario {
+  justify-content: flex-end;
+  margin-top: var(--espacio-4);
+}
+
 /* ---------- Computador (desde 768px): tabla normal ---------- */
 @media (min-width: 768px) {
+
+  /* Formulario de registro en dos columnas; el rol ocupa toda la fila */
+  .usuarios-campos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .usuarios-campo-ancho {
+    grid-column: 1 / -1;
+  }
+
   .usuarios-encabezado h1 {
     font-size: 2rem;
   }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import cliente, { obtenerMensajeError } from '../../api/cliente.js'
+import Boton from '../../componentes/Boton.jsx'
 import Aviso from '../../componentes/Aviso.jsx'
 import Insignia from '../../componentes/Insignia.jsx'
 import Icono from '../../componentes/Icono.jsx'
@@ -10,6 +11,7 @@ import './Usuarios.css'
 // Usuarios. Solo la ve el Administrador.
 // Muestra todos los usuarios; "Ver" abre el detalle, donde se puede cambiar el rol.
 function Usuarios() {
+  const navegar = useNavigate()
   const [usuarios, setUsuarios] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
@@ -37,6 +39,8 @@ function Usuarios() {
     <section className="usuarios">
       <div className="usuarios-encabezado">
         <h1>Usuarios</h1>
+        {/* Clientes y entrenadores se registran en sus propios módulos */}
+        <Boton onClick={() => navegar('/usuarios/registrar')}>+ Registrar administrador o recepcionista</Boton>
       </div>
 
       {/* Si no se pudo cargar la lista, solo se muestra el error: una tabla vacía haría pensar que no hay usuarios */}
