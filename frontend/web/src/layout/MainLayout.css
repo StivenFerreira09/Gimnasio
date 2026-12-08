@@ -31,11 +31,74 @@
   margin-bottom: var(--espacio-4);
 }
 
+/* Rol encima de las opciones: "ADMINISTRADOR" */
+.menu-seccion {
+  margin: 0 0 var(--espacio-2);
+  color: var(--color-texto-suave);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.menu-opciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  flex: 1;
+  overflow-y: auto;
+  /* Barra de desplazamiento delgada y oscura (cuando la ventana es baja) */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-borde) transparent;
+}
+
+/* Lo mismo para Chrome, Edge y Opera */
+.menu-opciones::-webkit-scrollbar {
+  width: 6px;
+}
+
+.menu-opciones::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: var(--color-borde);
+}
+
+/* Opción del menú: ícono + texto */
+.menu-opcion {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--radio);
+  background: none;
+  color: var(--color-texto-menu);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu-opcion:hover {
+  background: var(--color-menu-activo);
+  color: var(--color-texto);
+}
+
+/* Opción de la pantalla actual: fondo verde y texto oscuro */
+.menu-opcion.activa {
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  font-weight: 500;
+}
+
+/* Tarjeta del usuario abajo del menú */
 .menu-usuario {
   display: flex;
   align-items: center;
   gap: var(--espacio-2);
-  margin-bottom: var(--espacio-4);
+  margin-top: var(--espacio-3);
+  padding: 10px;
+  border-radius: var(--radio);
+  background: var(--color-menu-activo);
 }
 
 .menu-usuario-nombre {
@@ -49,42 +112,14 @@
   color: var(--color-texto-suave);
 }
 
-.menu-opciones {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-1);
-  flex: 1;
-  overflow-y: auto;
-}
-
-.menu-opcion {
-  display: block;
-  padding: var(--espacio-2) var(--espacio-3);
-  border: none;
-  border-radius: var(--radio);
-  background: none;
-  color: var(--color-texto-menu);
-  font: inherit;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.menu-opcion:hover,
-.menu-opcion.activa {
-  background: var(--color-menu-activo);
-  color: var(--color-primario);
-}
-
+/* "Cerrar sesión": una opción más del menú; se pone roja al pasar el mouse */
 .menu-salir {
-  margin-top: var(--espacio-3);
-  padding: var(--espacio-2) var(--espacio-3);
-  border: 1px solid var(--color-peligro);
-  border-radius: var(--radio);
-  background: none;
+  margin-top: var(--espacio-2);
+}
+
+.menu-salir:hover {
+  background: var(--color-peligro-fondo);
   color: var(--color-peligro);
-  font: inherit;
-  cursor: pointer;
 }
 
 /* Fondo oscuro detrás del menú abierto (solo celular) */
@@ -158,12 +193,15 @@
   z-index: 5;
 }
 
+/* En la barra inferior el ícono va encima del texto */
 .barra-inferior .menu-opcion {
   flex: 1;
-  padding: var(--espacio-3) var(--espacio-1);
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--espacio-2) var(--espacio-1);
   border-radius: 0;
   text-align: center;
-  font-size: var(--texto-pequeno);
+  font-size: 0.75rem;
 }
 
 /* ---------- Computador (desde 768px) ---------- */
@@ -177,18 +215,12 @@
     margin-left: 260px;
   }
 
-  /* En computador no hacen falta el botón ☰, la marca repetida ni la barra inferior */
-  .boton-menu,
-  .encabezado-marca,
+  /* En computador no hacen falta el encabezado (el menú lateral ya tiene el logo y el usuario),
+     la barra inferior ni el fondo del menú */
+  .encabezado,
   .barra-inferior,
   .menu-fondo {
     display: none;
-  }
-
-  .encabezado {
-    justify-content: flex-end;
-    background: var(--color-superficie);
-    border-bottom: 1px solid var(--color-borde);
   }
 
   .contenido {

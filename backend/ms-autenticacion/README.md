@@ -61,7 +61,10 @@ Cerrar sesión (RF-26) no tiene endpoint: el frontend borra el token.
 
 | Método y ruta | Permiso | Qué hace | Requerimiento |
 | --- | --- | --- | --- |
+| `GET /usuarios` | `ROL_PERMISO_ADMINISTRAR` | Lista todos los usuarios ordenados por nombre | RF-37 |
+| `GET /usuarios/{id}` | `ROL_PERMISO_ADMINISTRAR` | Consulta los datos de un usuario | RF-37 |
 | `POST /usuarios/administrativos` | `USUARIO_ADMINISTRATIVO_REGISTRAR` | Registra un Administrador o Recepcionista | RF-39 |
+| `GET /usuarios` | `ROL_PERMISO_ADMINISTRAR` | Lista todos los usuarios ordenados por nombre | RF-37 |
 | `GET /roles` | `ROL_PERMISO_ADMINISTRAR` | Lista los roles con sus permisos | RF-37 |
 | `GET /permisos` | `ROL_PERMISO_ADMINISTRAR` | Lista todos los permisos | RF-37 |
 | `PUT /roles/{id}/permisos` | `ROL_PERMISO_ADMINISTRAR` | Reemplaza los permisos de un rol | RF-37 |

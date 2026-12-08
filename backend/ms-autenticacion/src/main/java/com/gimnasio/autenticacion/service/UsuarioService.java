@@ -1,7 +1,10 @@
 package com.gimnasio.autenticacion.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,6 +72,25 @@ public class UsuarioService {
 
         // Pasos 1 a 6: registrar el usuario
         return registrar(datos);
+    }
+
+    // Lista todos los usuarios ordenados por nombre.
+    // Se usa para ver los datos de cada usuario y cambiarle el rol
+    @Transactional(readOnly = true) // solo consulta, no modifica nada
+    public List<UsuarioResponse> listar() {
+        List<UsuarioResponse> usuarios = new ArrayList<>();
+        for (Usuario usuario : usuarioRepository.findAll(Sort.by("nombre"))) {
+            usuarios.add(convertirAResponse(usuario));
+        }
+        return usuarios;
+    }
+
+    // Busca un usuario por su id (Usuario – detalle)
+    @Transactional(readOnly = true)
+    public UsuarioResponse obtener(Long idUsuario) {
+        Usuario usuario = usuarioRepository.findById(idUsuario)
+                .orElseThrow(() -> new UsuarioNoEncontradoException(idUsuario));
+        return convertirAResponse(usuario);
     }
 
     // Edita los datos personales de un cliente o entrenador

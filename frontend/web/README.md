@@ -43,11 +43,11 @@ src/
 ├── layout/
 │   ├── menu.js              opciones del menú y roles que las ven
 │   └── MainLayout.jsx       menú lateral, encabezado y barra inferior
-├── componentes/             piezas reutilizables (Boton, CampoTexto, CampoCodigo, Aviso, Logo)
+├── ├── componentes/             piezas reutilizables (Boton, CampoTexto, CampoCodigo, Aviso, Logo, Insignia, Modal)
 ├── assets/                  imágenes e íconos descargados de Figma
 └── paginas/
     ├── acceso/              A. Login y recuperación de contraseña (panel con foto: AccesoLayout)
-    ├── usuarios/            G. Roles y permisos (permisos.js: textos y grupos de cada permiso)
+    ├── usuarios/            G. Usuarios, roles y permisos (permisos.js: textos y grupos de cada permiso)
     └── general/             EnConstruccion: pantalla provisional
 ```
 
@@ -86,6 +86,9 @@ src/
 | `CampoCodigo` | Código de varios dígitos, una casilla por dígito | `valor`, `alCambiar`, `conError`, `longitud` (6 por defecto) |
 | `Aviso` | Mensaje de éxito, error o información | `tipo`: `exito`, `error` o `info`; `alCerrar` (muestra la ✕); `className` |
 | `Logo` | Logo de Gymrat con el ícono de la pesa | — |
+| `Insignia` | Etiqueta de color para un rol o un estado | `tipo`: `primario`, `exito`, `info`, `alerta`, `peligro` o `neutro` |
+| `Modal` | Ventana sobre la pantalla; se cierra con Esc o tocando el fondo | `titulo`, `alCerrar`; los botones van dentro de `<div className="modal-acciones">` |
+| `Icono` | Ícono SVG del menú y de las acciones; toma el color del texto | `nombre` (ver, inicio, clientes, membresias, beneficios, actividades, espacios, programacion, persona, roles, configuracion, inscripciones, horario, salir), `tamano` (16 por defecto) |
 
 ```jsx
 <CampoTexto id="correo" etiqueta="Correo" type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} />

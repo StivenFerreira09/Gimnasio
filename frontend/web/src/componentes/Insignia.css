@@ -1,0 +1,39 @@
+/* Insignia: texto y fondo según el tipo */
+.insignia {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: var(--texto-pequeno);
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.insignia-primario {
+  background: var(--color-primario-suave);
+  color: var(--color-primario-claro);
+}
+
+.insignia-exito {
+  background: var(--color-exito-fondo);
+  color: var(--color-exito);
+}
+
+.insignia-info {
+  background: var(--color-info-fondo);
+  color: var(--color-enlace);
+}
+
+.insignia-alerta {
+  background: var(--color-alerta-fondo);
+  color: var(--color-alerta);
+}
+
+.insignia-peligro {
+  background: var(--color-peligro-fondo);
+  color: var(--color-peligro);
+}
+
+.insignia-neutro {
+  background: var(--color-neutro-fondo);
+  color: var(--color-neutro);
+}
