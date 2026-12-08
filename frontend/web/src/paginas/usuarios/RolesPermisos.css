@@ -3,14 +3,43 @@
   color: var(--color-texto-suave);
 }
 
-/* Título y botón "Guardar cambios" */
+/* Título y botón "Guardar cambios". Queda fijo arriba al bajar por la lista de permisos */
 .roles-encabezado {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--espacio-3);
-  margin-bottom: var(--espacio-4);
+  /* El margen negativo compensa el relleno: el título queda a la misma altura que en las demás pantallas */
+  margin: calc(-1 * var(--espacio-3)) 0 var(--espacio-2);
+  padding: var(--espacio-3) 0;
+  background: var(--color-fondo);
+}
+
+.roles-guardar {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+/* Indicador junto al botón cuando hay casillas cambiadas */
+.roles-sin-guardar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--color-alerta);
+  font-size: var(--texto-pequeno);
+}
+
+.roles-sin-guardar::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .roles-encabezado h1 {
@@ -24,14 +53,13 @@
 }
 
 /* ---------- Pestañas de roles ---------- */
+/* Celular: 2 x 2, así las cuatro se ven sin desplazarse de lado */
 .roles-pestanas {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: var(--espacio-1);
-  max-width: 100%;
-  width: fit-content;
   margin-bottom: var(--espacio-4);
   padding: var(--espacio-1);
-  overflow-x: auto; /* en celular se desplazan de lado si no caben */
   border: 1px solid var(--color-borde);
   border-radius: var(--radio);
   background: var(--color-superficie);
@@ -47,6 +75,10 @@
   font-size: var(--texto-pequeno);
   white-space: nowrap;
   cursor: pointer;
+}
+
+.roles-pestana:hover {
+  color: var(--color-texto);
 }
 
 .roles-pestana.activa {
@@ -91,7 +123,9 @@
   cursor: pointer;
 }
 
+/* Nota bajo el permiso (permisos exclusivos del Administrador) */
 .roles-nota {
+  display: block;
   color: var(--color-texto-suave);
   font-size: var(--texto-pequeno);
 }
@@ -131,11 +165,6 @@
   cursor: not-allowed;
 }
 
-.roles-permiso input:focus-visible {
-  outline: 2px solid var(--color-enlace);
-  outline-offset: 2px;
-}
-
 /* Aviso de éxito flotante abajo a la derecha */
 .roles-aviso-flotante {
   position: fixed;
@@ -150,6 +179,11 @@
 @media (min-width: 768px) {
   .roles-encabezado h1 {
     font-size: 2rem;
+  }
+
+  .roles-pestanas {
+    display: flex;
+    width: fit-content;
   }
 
   .roles-grupos {

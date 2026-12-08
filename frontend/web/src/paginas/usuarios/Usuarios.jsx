@@ -39,43 +39,48 @@ function Usuarios() {
         <h1>Usuarios</h1>
       </div>
 
+      {/* Si no se pudo cargar la lista, solo se muestra el error: una tabla vacía haría pensar que no hay usuarios */}
       {error && <Aviso tipo="error">{error}</Aviso>}
 
+      {!error && usuarios.length === 0 && <p className="usuarios-vacio">Todavía no hay usuarios registrados.</p>}
+
       {/* En computador se ve como tabla; en celular cada fila se ve como tarjeta (ver Usuarios.css) */}
-      <table className="usuarios-tabla">
-        <thead>
-          <tr>
-            <th>Nombre</th>
-            <th>Documento</th>
-            <th>Correo</th>
-            <th>Rol</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {usuarios.map((usuario) => (
-            <tr key={usuario.idUsuario}>
-              <td className="usuarios-nombre">{usuario.nombre}</td>
-              <td data-etiqueta="Documento" className="usuarios-documento">
-                {usuario.documento}
-              </td>
-              <td data-etiqueta="Correo">{usuario.correo}</td>
-              <td data-etiqueta="Rol">
-                <Insignia tipo={COLOR_ROL[usuario.rol]}>{usuario.rol}</Insignia>
-              </td>
-              <td data-etiqueta="Estado">
-                <Insignia tipo={COLOR_ESTADO[usuario.estado]}>{usuario.estado}</Insignia>
-              </td>
-              <td className="usuarios-acciones">
-                <Link className="usuarios-accion" to={`/usuarios/${usuario.idUsuario}`}>
-                  <Icono nombre="ver" /> Ver
-                </Link>
-              </td>
+      {!error && usuarios.length > 0 && (
+        <table className="usuarios-tabla">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Documento</th>
+              <th>Correo</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th>Acciones</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {usuarios.map((usuario) => (
+              <tr key={usuario.idUsuario}>
+                <td className="usuarios-nombre">{usuario.nombre}</td>
+                <td data-etiqueta="Documento" className="usuarios-documento">
+                  {usuario.documento}
+                </td>
+                <td data-etiqueta="Correo">{usuario.correo}</td>
+                <td data-etiqueta="Rol">
+                  <Insignia tipo={COLOR_ROL[usuario.rol]}>{usuario.rol}</Insignia>
+                </td>
+                <td data-etiqueta="Estado">
+                  <Insignia tipo={COLOR_ESTADO[usuario.estado]}>{usuario.estado}</Insignia>
+                </td>
+                <td className="usuarios-acciones">
+                  <Link className="usuarios-accion" to={`/usuarios/${usuario.idUsuario}`}>
+                    <Icono nombre="ver" /> Ver
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </section>
   )
 }

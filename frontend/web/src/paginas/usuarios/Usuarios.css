@@ -32,6 +32,16 @@
   margin: 0;
 }
 
+/* Lista sin usuarios */
+.usuarios-vacio {
+  margin: 0;
+  padding: var(--espacio-5) var(--espacio-4);
+  border: 1px dashed var(--color-borde);
+  border-radius: 8px;
+  color: var(--color-texto-suave);
+  text-align: center;
+}
+
 /* ---------- Tabla ---------- */
 /* Celular: cada fila es una tarjeta y cada dato lleva su etiqueta (data-etiqueta) */
 .usuarios-tabla {
@@ -68,9 +78,10 @@
   font-size: var(--texto-pequeno);
 }
 
-/* El documento nunca se parte en dos líneas */
+/* El documento nunca se parte en dos líneas; cifras del mismo ancho para que se alineen en la columna */
 .usuarios-documento {
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .usuarios-nombre {
@@ -101,6 +112,7 @@
 
 .usuarios-accion:hover {
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ---------- Detalle ---------- */
@@ -171,6 +183,20 @@
   overflow-wrap: anywhere;
 }
 
+.usuarios-datos dd.usuarios-sin-dato {
+  color: var(--color-texto-suave);
+  font-weight: 400;
+}
+
+/* Nota al pie de la tarjeta (por ejemplo, en el propio perfil) */
+.usuarios-nota {
+  margin: var(--espacio-3) 0 0;
+  padding-top: var(--espacio-3);
+  border-top: 1px solid var(--color-borde);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-pequeno);
+}
+
 /* Aviso de éxito flotante abajo a la derecha */
 .usuarios-aviso-flotante {
   position: fixed;
@@ -226,6 +252,10 @@
 
   .usuarios-tabla tbody tr:last-child td {
     border-bottom: none;
+  }
+
+  .usuarios-tabla tbody tr:hover {
+    background: var(--color-menu-activo);
   }
 
   /* En la tabla las etiquetas sobran: ya están en los títulos de columna */
