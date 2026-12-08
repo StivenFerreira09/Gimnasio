@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexto/AuthContext.jsx'
 import { opcionesDelRol, usaBarraInferior } from './menu.js'
-import './MainLayout.css'
 import Logo from '../componentes/Logo.jsx'
+import Icono from '../componentes/Icono.jsx'
+import './MainLayout.css'
 
 // Iniciales del nombre para el avatar: "Ana Martínez" -> "AM"
 function obtenerIniciales(nombre) {
@@ -16,8 +17,8 @@ function obtenerIniciales(nombre) {
 }
 
 // Estructura común de las pantallas con sesión: menú + encabezado + contenido.
-// - Computador: menú lateral fijo a la izquierda para todos los roles.
-// - Celular: Administrador y Recepcionista abren el menú con el botón ☰;
+// - Computador: menú lateral fijo a la izquierda para todos los roles; sin encabezado.
+// - Celular: Administrador y Recepcionista abren el menú con el botón ☰ del encabezado;
 //   Cliente y Entrenador usan una barra de opciones en la parte inferior.
 function MainLayout() {
   const { sesion, cerrarSesion } = useAuth()
@@ -43,13 +44,8 @@ function MainLayout() {
           <Logo />
         </div>
 
-        <div className="menu-usuario">
-          <span className="avatar">{obtenerIniciales(sesion.nombre)}</span>
-          <div>
-            <div className="menu-usuario-nombre">{sesion.nombre}</div>
-            <div className="menu-usuario-rol">{sesion.rol}</div>
-          </div>
-        </div>
+        {/* Nombre del rol encima de las opciones */}
+        <p className="menu-seccion">{sesion.rol}</p>
 
         <nav className="menu-opciones">
           {opciones.map((opcion) => (
@@ -59,12 +55,23 @@ function MainLayout() {
               className={claseOpcion}
               onClick={() => setMenuAbierto(false)}
             >
+              <Icono nombre={opcion.icono} tamano={20} />
               {opcion.texto}
             </NavLink>
           ))}
         </nav>
 
-        <button type="button" className="menu-salir" onClick={salir}>
+        {/* Tarjeta del usuario abajo del menú */}
+        <div className="menu-usuario">
+          <span className="avatar">{obtenerIniciales(sesion.nombre)}</span>
+          <div>
+            <div className="menu-usuario-nombre">{sesion.nombre}</div>
+            <div className="menu-usuario-rol">{sesion.rol}</div>
+          </div>
+        </div>
+
+        <button type="button" className="menu-opcion menu-salir" onClick={salir}>
+          <Icono nombre="salir" tamano={20} />
           Cerrar sesión
         </button>
       </aside>
@@ -73,6 +80,7 @@ function MainLayout() {
       {menuAbierto && <div className="menu-fondo" onClick={() => setMenuAbierto(false)} />}
 
       <div className="layout-principal">
+        {/* Encabezado: solo en celular, con el botón ☰ y el logo */}
         <header className="encabezado">
           {!barraInferior && (
             <button
@@ -87,7 +95,6 @@ function MainLayout() {
           <span className="encabezado-marca">
             <Logo />
           </span>
-          <span className="avatar">{obtenerIniciales(sesion.nombre)}</span>
         </header>
 
         {/* Aquí se muestra la pantalla de la ruta actual */}
@@ -101,10 +108,12 @@ function MainLayout() {
         <nav className="barra-inferior">
           {opciones.map((opcion) => (
             <NavLink key={opcion.ruta} to={opcion.ruta} className={claseOpcion}>
+              <Icono nombre={opcion.icono} tamano={20} />
               {opcion.texto}
             </NavLink>
           ))}
           <button type="button" className="menu-opcion" onClick={salir}>
+            <Icono nombre="salir" tamano={20} />
             Salir
           </button>
         </nav>

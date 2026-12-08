@@ -129,7 +129,7 @@
     background-size: cover;
     background-position: center;
     /* Oscurece la foto hacia abajo para que el lema se lea bien, como en Figma */
-    box-shadow: inset 0 -400px 300px -200px rgba(9, 11, 13, 0.94);
+    box-shadow: inset 0 -400px 300px -200px rgba(14, 14, 14, 0.94);
   }
 
   .acceso-logo-movil {

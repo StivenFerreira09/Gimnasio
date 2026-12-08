@@ -1,41 +1,42 @@
 /* Variables de diseño: colores, tipografía y espacios.
-   Tomadas del prototipo web en Figma (página "00 · Fundamentos"). El diseño es de tema oscuro.
-   Todos los componentes usan estas variables, así que un cambio aquí se ve en todo el sistema.
-   Entre paréntesis va el nombre de la variable en Figma. */
+   Tema oscuro con la paleta de marca: #69B537 (verde), #0E0E0E (negro), #D8F0C6 (verde claro)
+   y #EDEDED (gris claro). Tipografía, espacios y bordes tomados de Figma (página "00 · Fundamentos").
+   Todos los componentes usan estas variables, así que un cambio aquí se ve en todo el sistema. */
 :root {
   /* Marca */
-  --color-primario: #18d65a;          /* (marca/amarillo) verde: botones principales, logo, opción activa */
-  --color-primario-oscuro: #14b84d;   /* verde al pasar el mouse (no está en Figma: un tono más oscuro) */
-  --color-primario-suave: #102d1b;    /* (marca/amarillo-suave) fondo verde oscuro */
+  --color-primario: #69b537;          /* paleta: verde de marca. Botones principales, logo, opción activa */
+  --color-primario-oscuro: #5a9c2f;   /* verde al pasar el mouse (un tono más oscuro del verde de marca) */
+  --color-primario-suave: #1e3313;    /* fondo verde oscuro (insignias y avisos) */
+  --color-primario-claro: #d8f0c6;    /* paleta: verde claro. Texto sobre el fondo verde oscuro */
 
   /* Fondos */
-  --color-fondo: #080a0c;             /* (superficie/fondo) fondo general de las pantallas */
-  --color-superficie: #15191d;        /* (superficie/tarjeta) tarjetas, formularios, campos y tablas */
-  --color-menu: #0e1114;              /* (marca/grafito) menú lateral */
-  --color-menu-activo: #191e23;       /* (marca/grafito-claro) opción del menú seleccionada */
+  --color-fondo: #0e0e0e;             /* paleta: negro. Fondo general de las pantallas */
+  --color-superficie: #181818;        /* tarjetas, formularios, campos y tablas */
+  --color-menu: #131313;              /* menú lateral */
+  --color-menu-activo: #202020;       /* opción del menú al pasar el mouse y tarjeta del usuario */
 
   /* Textos */
-  --color-texto: #f5f7fa;             /* (texto/principal) */
-  --color-texto-suave: #b8c0c8;       /* (texto/secundario) textos de ayuda y datos secundarios */
-  --color-texto-menu: #bec6ce;        /* (texto/sobre-grafito) opciones del menú */
-  --color-texto-claro: #ffffff;       /* (texto/inverso) texto sobre fondos de color */
-  --color-texto-sobre-primario: #080a0c; /* (marca/negro) texto sobre el botón verde */
+  --color-texto: #ededed;             /* paleta: gris claro. Texto principal */
+  --color-texto-suave: #a8a8a8;       /* textos de ayuda y datos secundarios */
+  --color-texto-menu: #c4c4c4;        /* opciones del menú */
+  --color-texto-claro: #ededed;       /* paleta: gris claro. Títulos y texto sobre fondos oscuros */
+  --color-texto-sobre-primario: #0e0e0e; /* paleta: negro. Texto sobre el botón verde */
 
   /* Bordes */
-  --color-borde: #373f47;             /* (borde/default) campos y tarjetas */
-  --color-borde-fuerte: #5c6772;      /* (borde/fuerte) botón secundario */
+  --color-borde: #333333;             /* campos y tarjetas */
+  --color-borde-fuerte: #555555;      /* botón secundario */
 
   /* Estados: color del texto o borde, y su fondo (insignias y avisos) */
-  --color-exito: #22c55e;             /* (estado/exito) */
-  --color-exito-fondo: #102d1b;       /* (estado/exito-fondo) */
+  --color-exito: #8fd067;             /* verde de éxito, más claro que el de marca para leerse sobre su fondo */
+  --color-exito-fondo: #1e3313;
   --color-peligro: #f05252;           /* (estado/error) acciones destructivas y errores */
   --color-peligro-fondo: #37181b;     /* (estado/error-fondo) */
   --color-alerta: #f5b942;            /* (estado/alerta) */
   --color-alerta-fondo: #352812;      /* (estado/alerta-fondo) */
   --color-enlace: #60a5fa;            /* (estado/info) enlaces e información */
   --color-info-fondo: #14273e;        /* (estado/info-fondo) */
-  --color-neutro: #a1aab4;            /* (estado/neutro) */
-  --color-neutro-fondo: #252b31;      /* (estado/neutro-fondo) */
+  --color-neutro: #b0b0b0;            /* (estado/neutro) */
+  --color-neutro-fondo: #262626;      /* (estado/neutro-fondo) */
 
   /* Tipografía: Poppins en títulos y botones, Work Sans en textos y campos */
   --fuente-titulos: 'Poppins', system-ui, sans-serif;
@@ -50,8 +51,5 @@
   --espacio-3: 1rem;
   --espacio-4: 1.5rem;
   --espacio-5: 2rem;
-  --radio: 6px;                       /* botones y campos en Figma */
+  --radio: 6px;                       
 }
-
-/* Nota: las media queries no aceptan variables. El corte entre celular y computador es 768px
-   en todos los archivos .css; si se cambia, hay que cambiarlo en todos. */
