@@ -13,7 +13,7 @@ body {
   background: var(--color-fondo);
 }
 
-/* Títulos con Poppins, como en Figma */
+/* Títulos con Poppins */
 h1,
 h2,
 h3 {
@@ -24,4 +24,20 @@ h3 {
 
 a {
   color: var(--color-enlace);
+}
+
+/* Contorno de foco del teclado, igual en botones, enlaces, pestañas y casillas */
+:focus-visible {
+  outline: 2px solid var(--color-enlace);
+  outline-offset: 2px;
+}
+
+/* La ventana del modal recibe el foco al abrirse, pero no necesita contorno */
+.modal:focus {
+  outline: none;
+}
+
+::selection {
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
 }

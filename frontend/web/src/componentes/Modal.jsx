@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import './Modal.css'
 
 // Ventana que aparece sobre la pantalla con un fondo oscuro (formularios cortos y detalles).
@@ -6,6 +6,15 @@ import './Modal.css'
 // alCerrar: se llama al tocar el fondo oscuro o al presionar Esc.
 // children: contenido de la ventana (texto, campos y botones).
 function Modal({ titulo, alCerrar, children }) {
+  const ventana = useRef(null)
+
+  // Al abrir, el foco del teclado pasa a la ventana; al cerrar, vuelve al botón que la abrió
+  useEffect(() => {
+    const anterior = document.activeElement
+    ventana.current.focus()
+    return () => anterior?.focus()
+  }, [])
+
   // Cerrar con la tecla Esc
   useEffect(() => {
     function alPresionarTecla(evento) {
@@ -19,6 +28,8 @@ function Modal({ titulo, alCerrar, children }) {
     <div className="modal-fondo" onClick={alCerrar}>
       {/* stopPropagation: un clic dentro de la ventana no debe cerrarla */}
       <div
+        ref={ventana}
+        tabIndex={-1}
         className="modal"
         role="dialog"
         aria-modal="true"

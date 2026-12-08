@@ -86,16 +86,18 @@ function RolesPermisos() {
         }
     }, [hayCambios, rolActual])
 
-    // Cambia de pestaña. Si hay cambios sin guardar, pregunta antes de descartarlos
+    // Cambia de pestaña. Si hay cambios sin guardar, pregunta antes de descartarlos.
+    // Devuelve false si el usuario decidió quedarse en la pestaña actual.
     function seleccionarRol(rol) {
-        if (rol.idRol === idRol) return
+        if (rol.idRol === idRol) return true
         if (hayCambios && !window.confirm(`Hay cambios sin guardar en el rol ${rolActual.nombre}. ¿Descartarlos?`)) {
-            return
+            return false
         }
         setIdRol(rol.idRol)
         setMarcados(rol.permisos.map((permiso) => permiso.idPermiso))
         setError('')
         setExito('')
+        return true
     }
 
     // Marca o desmarca un permiso
@@ -140,29 +142,63 @@ function RolesPermisos() {
         .map((permiso) => ({ nombre: permiso.nombre, texto: permiso.descripcion }))
     const grupos = otros.length > 0 ? [...GRUPOS_PERMISOS, { titulo: 'Otros', permisos: otros }] : GRUPOS_PERMISOS
 
+    // Pestañas con el teclado: flechas izquierda/derecha, Inicio y Fin (patrón de pestañas de WAI-ARIA)
+    function moverConTeclado(evento) {
+        const indice = roles.findIndex((rol) => rol.idRol === idRol)
+        let siguiente = null
+        if (evento.key === 'ArrowRight') siguiente = (indice + 1) % roles.length
+        if (evento.key === 'ArrowLeft') siguiente = (indice - 1 + roles.length) % roles.length
+        if (evento.key === 'Home') siguiente = 0
+        if (evento.key === 'End') siguiente = roles.length - 1
+        if (siguiente === null) return
+        evento.preventDefault()
+        if (seleccionarRol(roles[siguiente])) {
+            document.getElementById(`pestana-rol-${roles[siguiente].idRol}`).focus()
+        }
+    }
+
     if (cargando) {
         return <p className="roles-mensaje">Cargando roles y permisos...</p>
+    }
+
+    // Si no se pudieron cargar los roles no hay nada que editar: solo el título y el error
+    if (roles.length === 0) {
+        return (
+            <section className="roles">
+                <div className="roles-encabezado">
+                    <h1>Roles y permisos</h1>
+                </div>
+                <Aviso tipo="error">{error || 'No hay roles para mostrar.'}</Aviso>
+            </section>
+        )
     }
 
     return (
         <section className="roles">
             <div className="roles-encabezado">
                 <h1>Roles y permisos</h1>
-                <Boton onClick={guardarCambios} disabled={!hayCambios || guardando}>
-                    {guardando ? 'Guardando...' : 'Guardar cambios'}
-                </Boton>
+                {/* El encabezado queda fijo arriba al bajar: "Guardar cambios" siempre está a la vista */}
+                <div className="roles-guardar">
+                    {hayCambios && <span className="roles-sin-guardar">Cambios sin guardar</span>}
+                    <Boton onClick={guardarCambios} disabled={!hayCambios || guardando}>
+                        {guardando ? 'Guardando...' : 'Guardar cambios'}
+                    </Boton>
+                </div>
             </div>
 
             {error && <Aviso tipo="error">{error}</Aviso>}
 
             {/* Pestañas: una por rol */}
-            <div className="roles-pestanas" role="tablist">
+            <div className="roles-pestanas" role="tablist" aria-label="Roles" onKeyDown={moverConTeclado}>
                 {roles.map((rol) => (
                     <button
                         key={rol.idRol}
+                        id={`pestana-rol-${rol.idRol}`}
                         type="button"
                         role="tab"
                         aria-selected={rol.idRol === idRol}
+                        aria-controls="panel-rol"
+                        tabIndex={rol.idRol === idRol ? 0 : -1}
                         className={rol.idRol === idRol ? 'roles-pestana activa' : 'roles-pestana'}
                         onClick={() => seleccionarRol(rol)}
                     >
@@ -173,7 +209,7 @@ function RolesPermisos() {
 
             {/* Tarjetas de permisos agrupados */}
             {rolActual && (
-                <div className="roles-grupos">
+                <div className="roles-grupos" id="panel-rol" role="tabpanel" aria-labelledby={`pestana-rol-${idRol}`}>
                     {grupos.map((grupo) => (
                         <fieldset key={grupo.titulo} className="roles-grupo">
                             <legend>{grupo.titulo}</legend>
@@ -192,8 +228,11 @@ function RolesPermisos() {
                                         />
                                         <span>
                                             {item.texto}
-                                            {exclusivo && !esAdministrador && (
-                                                <span className="roles-nota"> · Solo Administrador</span>
+                                            {/* Se explica por qué la casilla no se puede cambiar */}
+                                            {exclusivo && (
+                                                <span className="roles-nota">
+                                                    {esAdministrador ? 'Siempre activo en este rol' : 'Solo Administrador'}
+                                                </span>
                                             )}
                                         </span>
                                     </label>

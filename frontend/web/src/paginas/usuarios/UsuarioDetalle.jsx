@@ -95,13 +95,16 @@ function UsuarioDetalle() {
           </div>
           <div>
             <dt>Teléfono</dt>
-            <dd>{usuario.telefono || 'Sin teléfono'}</dd>
+            {/* Sin dato: en gris, para que no se lea como un valor registrado */}
+            <dd className={usuario.telefono ? undefined : 'usuarios-sin-dato'}>{usuario.telefono || 'Sin teléfono'}</dd>
           </div>
           <div>
             <dt>Correo</dt>
             <dd>{usuario.correo}</dd>
           </div>
         </dl>
+        {/* Se explica por qué no aparece "Cambiar rol" en el propio perfil */}
+        {esUnoMismo && <p className="usuarios-nota">Este es tu usuario: tu rol solo lo puede cambiar otro administrador.</p>}
       </div>
 
       {cambiandoRol && (
