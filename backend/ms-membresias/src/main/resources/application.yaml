@@ -1,0 +1,17 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: ms-membresias
+  datasource:
+    url: jdbc:mysql://localhost:3306/gimnasio?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate   # el schema lo crea database/schema.sql, Hibernate solo verifica
+    open-in-view: false
+
+jwt:
+  secret: ${JWT_SECRET}
