@@ -8,6 +8,7 @@ import CrearContrasena from './paginas/acceso/CrearContrasena.jsx'
 import EnConstruccion from './paginas/general/EnConstruccion.jsx'
 import RolesPermisos from './paginas/usuarios/RolesPermisos.jsx'
 import Usuarios from './paginas/usuarios/Usuarios.jsx'
+import Clientes from './paginas/clientes/Clientes.jsx'
 import UsuarioDetalle from './paginas/usuarios/UsuarioDetalle.jsx'
 import RegistrarAdministrativo from './paginas/usuarios/RegistrarAdministrativo.jsx'
 
@@ -15,7 +16,7 @@ import RegistrarAdministrativo from './paginas/usuarios/RegistrarAdministrativo.
 // Cada responsable agrega aquí su pantalla cuando la termine; las rutas que no estén
 // en esta lista muestran "En construcción".
 const PANTALLAS = {
-  // '/clientes': <Clientes />,
+  '/clientes': <Clientes />,
   '/usuarios': <Usuarios />,
   '/roles': <RolesPermisos />,
 }
