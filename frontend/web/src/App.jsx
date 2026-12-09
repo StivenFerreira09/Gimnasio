@@ -9,6 +9,7 @@ import EnConstruccion from './paginas/general/EnConstruccion.jsx'
 import RolesPermisos from './paginas/usuarios/RolesPermisos.jsx'
 import Usuarios from './paginas/usuarios/Usuarios.jsx'
 import Clientes from './paginas/clientes/Clientes.jsx'
+import Entrenadores from './paginas/entrenadores/Entrenadores.jsx'
 import UsuarioDetalle from './paginas/usuarios/UsuarioDetalle.jsx'
 import RegistrarAdministrativo from './paginas/usuarios/RegistrarAdministrativo.jsx'
 
@@ -17,6 +18,7 @@ import RegistrarAdministrativo from './paginas/usuarios/RegistrarAdministrativo.
 // en esta lista muestran "En construcción".
 const PANTALLAS = {
   '/clientes': <Clientes />,
+  '/entrenadores': <Entrenadores />,
   '/usuarios': <Usuarios />,
   '/roles': <RolesPermisos />,
 }
