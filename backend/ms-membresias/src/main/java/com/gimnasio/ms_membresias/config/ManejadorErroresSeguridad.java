@@ -1,5 +1,45 @@
 package com.gimnasio.ms_membresias.config;
 
-public class ManejadorErroresSeguridad {
+import java.io.IOException;
 
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerExceptionResolver;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+// Los errores de seguridad que ocurren en los filtros (falta el token, token inválido)
+// pasan antes de llegar a un controlador, así que ManejadorErrores no los ve por sí solo.
+// Esta clase los atrapa y se los pasa a ManejadorErrores para que responda con ApiResponse.
+@Component
+public class ManejadorErroresSeguridad implements AuthenticationEntryPoint, AccessDeniedHandler {
+
+    // Componente de Spring que busca el @ExceptionHandler que corresponde a cada
+    // error
+    private final HandlerExceptionResolver resolver;
+
+    // @Qualifier: hay varios HandlerExceptionResolver; se pide el que usa los
+    // @ExceptionHandler
+    public ManejadorErroresSeguridad(@Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver) {
+        this.resolver = resolver;
+    }
+
+    // Se ejecuta cuando la petición no trae token o el token no es válido (401)
+    @Override
+    public void commence(HttpServletRequest request, HttpServletResponse response,
+            AuthenticationException ex) throws IOException {
+        resolver.resolveException(request, response, null, ex);
+    }
+
+    // Se ejecuta cuando se niega el acceso en los filtros (403)
+    @Override
+    public void handle(HttpServletRequest request, HttpServletResponse response,
+            AccessDeniedException ex) throws IOException {
+        resolver.resolveException(request, response, null, ex);
+    }
 }
