@@ -136,7 +136,7 @@ src/main/java/com/gimnasio/autenticacion/
 
 ## Pendiente
 
-- **Envío de correos:** el enlace de creación y el código de recuperación se generan y se guardan (solo su hash), pero falta enviarlos con `ms-notificaciones`.
+- **Envío de correos:** el enlace de creación y el código de recuperación se generan y se guardan (solo su hash), pero falta enviarlos con `ms-notificaciones`. El enlace debe apuntar a la pantalla del frontend `/crear-contrasena?token=<token>` (por ejemplo, `http://localhost:5173/crear-contrasena?token=...` en local).
 
 ## Problemas comunes
 
