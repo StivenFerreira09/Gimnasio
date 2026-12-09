@@ -4,6 +4,7 @@ import MainLayout from './layout/MainLayout.jsx'
 import { OPCIONES_MENU } from './layout/menu.js'
 import Login from './paginas/acceso/Login.jsx'
 import RecuperarContrasena from './paginas/acceso/RecuperarContrasena.jsx'
+import CrearContrasena from './paginas/acceso/CrearContrasena.jsx'
 import EnConstruccion from './paginas/general/EnConstruccion.jsx'
 import RolesPermisos from './paginas/usuarios/RolesPermisos.jsx'
 import Usuarios from './paginas/usuarios/Usuarios.jsx'
@@ -26,6 +27,7 @@ function App() {
       {/* Rutas públicas: no exigen sesión */}
       <Route path="/login" element={<Login />} />
       <Route path="/recuperar-contrasena" element={<RecuperarContrasena />} />
+      <Route path="/crear-contrasena" element={<CrearContrasena />} />
 
       {/* Rutas con sesión: primero se exige sesión, luego se muestra el menú (MainLayout),
           y cada pantalla exige que el rol del usuario esté en su lista del menú */}
