@@ -31,4 +31,12 @@ public class Usuario {
     public String getCorreo() { return correo; }
     public String getNombre() { return nombre; }
     public Estado getEstado() { return estado; }
+    public void setId(Long id) { this.id = id; }
+    public void setIdRol(Long idRol) { this.idRol = idRol; }
+    public void setCorreo(String correo) { this.correo = correo; }
+    public void setContrasena(String contrasena) { this.contrasena = contrasena; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+    public void setDocumento(String documento) { this.documento = documento; }
+    public void setTelefono(String telefono) { this.telefono = telefono; }
+    public void setEstado(Estado estado) { this.estado = estado; }
 }
