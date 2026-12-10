@@ -5,6 +5,10 @@ import { AuthProvider } from './contexto/AuthContext.jsx'
 import App from './App.jsx'
 import './estilos/variables.css'
 import './estilos/global.css'
+import { aplicarTema, leerTema } from './estilos/tema.js'
+
+// Se aplica el tema guardado antes de dibujar, para que la página no parpadee con el otro tema
+aplicarTema(leerTema())
 
 // Punto de arranque de la aplicación.
 // BrowserRouter: permite navegar entre pantallas con URLs (/login, /clientes...).
