@@ -13,12 +13,20 @@ import Entrenadores from './paginas/entrenadores/Entrenadores.jsx'
 import UsuarioDetalle from './paginas/usuarios/UsuarioDetalle.jsx'
 import RegistrarAdministrativo from './paginas/usuarios/RegistrarAdministrativo.jsx'
 import Configuracion from './paginas/usuarios/Configuracion.jsx'
+import Actividades from './paginas/actividades/Actividades.jsx'
+import Espacios from './paginas/actividades/Espacios.jsx'
+import Programacion from './paginas/actividades/Programacion.jsx'
+import Inicio from './paginas/panel/Inicio.jsx'
 
 // Pantallas reales ya construidas: ruta -> componente.
 // Cada responsable agrega aquí su pantalla cuando la termine; las rutas que no estén
 // en esta lista muestran "En construcción".
 const PANTALLAS = {
+  '/inicio': <Inicio />,
   '/clientes': <Clientes />,
+  '/actividades': <Actividades />,
+  '/espacios': <Espacios />,
+  '/programacion': <Programacion />,
   '/entrenadores': <Entrenadores />,
   '/usuarios': <Usuarios />,
   '/roles': <RolesPermisos />,
