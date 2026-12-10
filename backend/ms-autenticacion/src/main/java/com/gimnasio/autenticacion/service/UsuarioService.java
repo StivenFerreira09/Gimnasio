@@ -4,11 +4,13 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.gimnasio.autenticacion.client.NotificacionesClient;
 import com.gimnasio.autenticacion.dto.CambiarEstadoRequest;
 import com.gimnasio.autenticacion.dto.CrearUsuarioRequest;
 import com.gimnasio.autenticacion.dto.EditarUsuarioRequest;
@@ -36,15 +38,20 @@ public class UsuarioService {
     private TokenContrasenaRepository tokenContrasenaRepository;
     private TokenService tokenService;
     private PermisoValidador permisoValidador;
+    private NotificacionesClient notificacionesClient;
+    private String urlFrontend; // dirección del frontend, para armar el enlace del correo
 
     public UsuarioService(UsuarioRepository usuarioRepository, RolRepository rolRepository,
             TokenContrasenaRepository tokenContrasenaRepository, TokenService tokenService,
-            PermisoValidador permisoValidador) {
+            PermisoValidador permisoValidador, NotificacionesClient notificacionesClient,
+            @Value("${frontend.url}") String urlFrontend) {
         this.usuarioRepository = usuarioRepository;
         this.rolRepository = rolRepository;
         this.tokenContrasenaRepository = tokenContrasenaRepository;
         this.tokenService = tokenService;
         this.permisoValidador = permisoValidador;
+        this.notificacionesClient = notificacionesClient;
+        this.urlFrontend = urlFrontend;
     }
 
     // Crea un cliente o entrenador sin contraseña y su enlace para crearla
@@ -190,7 +197,11 @@ public class UsuarioService {
         tokenContrasena.setFechaExpiracion(LocalDateTime.now().plusHours(24));
         tokenContrasenaRepository.save(tokenContrasena);
 
-        // 5. PENDIENTE: enviar el token a ms-notificaciones para que llegue al correo.
+        // 5. Se envía el enlace al correo con ms-notificaciones.
+        // Si el correo no se puede enviar, se lanza la excepción y no se guarda nada:
+        // así no queda un usuario sin forma de crear su contraseña
+        String enlace = urlFrontend + "/crear-contrasena?token=" + token;
+        notificacionesClient.enviarEnlaceContrasena(correo, enlace);
 
         // 6. Se arma la respuesta con los datos del usuario creado
         return new UsuarioCreadoResponse(usuarioGuardado.getIdUsuario(), usuarioGuardado.getCorreo(),

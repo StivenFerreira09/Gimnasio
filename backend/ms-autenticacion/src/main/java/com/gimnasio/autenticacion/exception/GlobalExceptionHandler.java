@@ -93,6 +93,21 @@ public class GlobalExceptionHandler {
                                 .body(respuestaConError);
         }
 
+        // Error 503: ms-notificaciones no pudo enviar el correo.
+        // La causa (conexión, clave interna, servidor de correo) queda en la consola
+        @ExceptionHandler(CorreoNoEnviadoException.class)
+        public ResponseEntity<ApiResponse<Void>> manejarCorreoNoEnviado(CorreoNoEnviadoException ex) {
+                log.error("No se pudo enviar el correo con ms-notificaciones", ex.getCause());
+                ApiResponse<Void> respuestaConError = new ApiResponse<>(
+                                "CORREO_NO_ENVIADO",
+                                ex.getMessage(),
+                                new HashMap<>());
+
+                return ResponseEntity
+                                .status(HttpStatus.SERVICE_UNAVAILABLE)
+                                .body(respuestaConError);
+        }
+
         // Error 400: el enlace no existe, ya se usó o venció
         @ExceptionHandler(EnlaceInvalidoException.class)
         public ResponseEntity<ApiResponse<Void>> manejarEnlaceInvalido(EnlaceInvalidoException ex) {

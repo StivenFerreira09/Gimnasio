@@ -40,6 +40,9 @@ Al arrancar, Hibernate valida que las entidades coincidan con las tablas (`ddl-a
 | `JWT_DURACION_MINUTOS` | No | Duración del token; por defecto 120 |
 | `ADMIN_CORREO`, `ADMIN_CONTRASENA`, `ADMIN_DOCUMENTO` | Para crear el primer Administrador | Datos de la primera cuenta Administrador |
 | `ADMIN_NOMBRE` | No | Por defecto, "Administrador inicial" |
+| `INTERNAL_API_KEY` | Para enviar correos | Clave interna de ms-notificaciones (cabecera `X-Internal-Key`). Debe ser la misma en los dos servicios |
+| `NOTIFICACIONES_URL` | No | Dirección de ms-notificaciones; por defecto `http://localhost:8087` |
+| `FRONTEND_URL` | No | Dirección del frontend para armar el enlace del correo; por defecto `http://localhost:5173` |
 
 ## Endpoints
 
@@ -51,7 +54,7 @@ Las rutas son las del microservicio. Desde el frontend, a través del gateway, l
 | --- | --- | --- |
 | `POST /login` | Valida correo y contraseña y devuelve el token JWT con el rol y los permisos | RF-25 |
 | `POST /contrasena/crear` | Crea la contraseña con el token del enlace del correo (24 horas, un solo uso) | RF-40 |
-| `POST /contrasena/recuperar/solicitar` | Genera el código de recuperación (15 minutos) | RF-27 |
+| `POST /contrasena/recuperar/solicitar` | Genera el código de recuperación (15 minutos) y lo envía al correo | RF-27 |
 | `POST /contrasena/recuperar/verificar` | Verifica el código sin cambiar la contraseña; si es incorrecto, cuenta como intento | RF-27 |
 | `POST /contrasena/recuperar/restablecer` | Cambia la contraseña con el código (máximo 3 intentos) | RF-27 |
 
@@ -64,7 +67,6 @@ Cerrar sesión (RF-26) no tiene endpoint: el frontend borra el token.
 | `GET /usuarios` | `ROL_PERMISO_ADMINISTRAR` | Lista todos los usuarios ordenados por nombre | RF-37 |
 | `GET /usuarios/{id}` | `ROL_PERMISO_ADMINISTRAR` | Consulta los datos de un usuario | RF-37 |
 | `POST /usuarios/administrativos` | `USUARIO_ADMINISTRATIVO_REGISTRAR` | Registra un Administrador o Recepcionista | RF-39 |
-| `GET /usuarios` | `ROL_PERMISO_ADMINISTRAR` | Lista todos los usuarios ordenados por nombre | RF-37 |
 | `GET /roles` | `ROL_PERMISO_ADMINISTRAR` | Lista los roles con sus permisos | RF-37 |
 | `GET /permisos` | `ROL_PERMISO_ADMINISTRAR` | Lista todos los permisos | RF-37 |
 | `PUT /roles/{id}/permisos` | `ROL_PERMISO_ADMINISTRAR` | Reemplaza los permisos de un rol | RF-37 |
@@ -78,7 +80,7 @@ Exigen el token del usuario que hace la operación; el permiso depende del rol d
 
 | Método y ruta | Permiso (Cliente / Entrenador) | Qué hace |
 | --- | --- | --- |
-| `POST /internal/usuarios/crear` | `CLIENTE_REGISTRAR` / `ENTRENADOR_REGISTRAR` | Crea la cuenta sin contraseña y su enlace de creación. Solo roles Cliente y Entrenador |
+| `POST /internal/usuarios/crear` | `CLIENTE_REGISTRAR` / `ENTRENADOR_REGISTRAR` | Crea la cuenta sin contraseña y envía su enlace de creación. Solo roles Cliente y Entrenador |
 | `PUT /internal/usuarios/{id}` | `CLIENTE_EDITAR` / `ENTRENADOR_EDITAR` | Edita nombre, documento, correo y teléfono |
 | `PATCH /internal/usuarios/{id}/estado` | `CLIENTE_CAMBIAR_ESTADO` / `ENTRENADOR_CAMBIAR_ESTADO` | Activa o desactiva la cuenta |
 
@@ -113,12 +115,14 @@ Cuando hay un error, `success` es `false`, `data` es `null` y `error` trae `code
 | 404 | `USUARIO_NO_ENCONTRADO` / `RECURSO_NO_ENCONTRADO` / `IDENTIDAD_NO_VERIFICADA` / `RUTA_NO_ENCONTRADA` | No existe lo buscado |
 | 405 | `METODO_NO_PERMITIDO` | Método HTTP equivocado |
 | 409 | `DATO_DUPLICADO` / `CONFLICTO_DE_DATOS` | Correo o documento ya registrado, o la base rechazó el cambio |
+| 503 | `CORREO_NO_ENVIADO` | ms-notificaciones no pudo enviar el enlace o el código; no se guarda nada (la causa queda en la consola) |
 | 500 | `ERROR_INTERNO` | Error inesperado (el detalle queda en la consola) |
 
 ## Estructura
 
 ```
 src/main/java/com/gimnasio/autenticacion/
+├── client/        NotificacionesClient (llama a ms-notificaciones)
 ├── config/        PasswordConfig, JwtConfig, SeguridadConfig, ManejadorErroresSeguridad, OpenApiConfig, AdministradorInicial
 ├── controller/    AuthController, ContrasenaController, UsuarioController, UsuarioInternoController, RolController
 ├── service/       AuthService, JwtService, ContrasenaService, UsuarioService, RolService, TokenService, PermisoValidador
@@ -134,9 +138,14 @@ src/main/java/com/gimnasio/autenticacion/
 2. Botón **Authorize** → pega el token → **Authorize**.
 3. Prueba los demás endpoints. El token dura 2 horas; al vencer, repite el login.
 
-## Pendiente
+## Envío de correos
 
-- **Envío de correos:** el enlace de creación y el código de recuperación se generan y se guardan (solo su hash), pero falta enviarlos con `ms-notificaciones`. El enlace debe apuntar a la pantalla del frontend `/crear-contrasena?token=<token>` (por ejemplo, `http://localhost:5173/crear-contrasena?token=...` en local).
+Los correos los envía `ms-notificaciones` (`NotificacionesClient`, por `/internal/notificaciones` con la cabecera `X-Internal-Key`):
+
+- **Enlace para crear la contraseña (RF-40):** al registrar un usuario. El enlace apunta a la pantalla del frontend `/crear-contrasena?token=<token>` (por ejemplo, `http://localhost:5173/crear-contrasena?token=...` en local).
+- **Código de recuperación (RF-27):** al solicitarlo en `/contrasena/recuperar/solicitar`.
+
+Si el correo no se puede enviar, la operación se deshace y responde `503 CORREO_NO_ENVIADO`. Para probar, ms-notificaciones debe estar encendido con la misma `INTERNAL_API_KEY` y una cuenta de correo configurada.
 
 ## Problemas comunes
 
@@ -146,3 +155,4 @@ src/main/java/com/gimnasio/autenticacion/
 | `Access denied for user '...'` con un usuario de otro proyecto | Una variable de Windows con el mismo nombre pisa el `.env` | `env \| grep DB_` en Git Bash y borrar la variable del sistema (o `unset DB_USERNAME DB_PASSWORD`) |
 | 401 en Swagger aunque hiciste login | El token no está en **Authorize** o venció | Repetir el login y autorizar de nuevo |
 | `Failed to delete ... target` al compilar | OneDrive bloquea la carpeta | `rm -rf target` y volver a compilar |
+| `503 CORREO_NO_ENVIADO` al registrar o pedir el código | ms-notificaciones está apagado, la `INTERNAL_API_KEY` no coincide o falta la cuenta de correo | Revisar la consola de ms-autenticacion (ahí queda la causa) y encender o configurar ms-notificaciones |

@@ -7,6 +7,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.gimnasio.autenticacion.client.NotificacionesClient;
 import com.gimnasio.autenticacion.dto.CrearContrasenaRequest;
 import com.gimnasio.autenticacion.dto.RestablecerContrasenaRequest;
 import com.gimnasio.autenticacion.dto.SolicitarCodigoRequest;
@@ -31,13 +32,16 @@ public class ContrasenaService {
     private UsuarioRepository usuarioRepository;
     private TokenService tokenService;
     private PasswordEncoder passwordEncoder; // viene del @Bean de PasswordConfig
+    private NotificacionesClient notificacionesClient;
 
     public ContrasenaService(TokenContrasenaRepository tokenContrasenaRepository,
-            UsuarioRepository usuarioRepository, TokenService tokenService, PasswordEncoder passwordEncoder) {
+            UsuarioRepository usuarioRepository, TokenService tokenService, PasswordEncoder passwordEncoder,
+            NotificacionesClient notificacionesClient) {
         this.tokenContrasenaRepository = tokenContrasenaRepository;
         this.usuarioRepository = usuarioRepository;
         this.tokenService = tokenService;
         this.passwordEncoder = passwordEncoder;
+        this.notificacionesClient = notificacionesClient;
     }
 
     // Crea la contraseña del usuario con el token del enlace
@@ -105,7 +109,10 @@ public class ContrasenaService {
         token.setFechaExpiracion(ahora.plusMinutes(15)); // vence en 15 minutos
         tokenContrasenaRepository.save(token);
 
-        // 4. PENDIENTE: enviar el código a ms-notificaciones para que llegue al correo
+        // 4. Se envía el código al correo con ms-notificaciones.
+        // Si no se puede enviar, se lanza la excepción y se deshace todo (los códigos
+        // anteriores siguen vigentes)
+        notificacionesClient.enviarCodigoRecuperacion(usuario.getCorreo(), codigo);
     }
 
     // Verifica el código de recuperación sin cambiar la contraseña (paso 2 del
