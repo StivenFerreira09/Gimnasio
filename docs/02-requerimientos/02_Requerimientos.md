@@ -345,3 +345,10 @@ La fila **Transversal** corresponde a una regla que el sistema aplica en todas l
 | HU-39 | Crear contraseña | RF-40 | CA-41 | RN-56, RN-57, RES-12, RNF-11 | USUARIO, TOKEN_CONTRASENA |
 | HU-40 | Recibir aviso de vencimiento | RF-41 | CA-42 | RN-10, RN-49, RN-58 | CLIENTE, MEMBRESIA, TIPO_MEMBRESIA, CONFIGURACION, AVISO_VENCIMIENTO |
 | Transversal | Control de acceso por rol (aplica a todas las historias) | RF-28 | CA-28 | RN-30, RN-32, RN-34 | USUARIO, ROL, PERMISO (relación «concede») |
+## ANEXO A — Requerimientos funcionales de ms-notificaciones (RF-40 y RF-41)
+
+### RF-40 — Envío de enlace de creación de contraseña y código de recuperación
+ms-notificaciones expone los endpoints internos `/internal/notificaciones/enlace-contrasena` y `/internal/notificaciones/codigo-recuperacion`, protegidos con la cabecera `X-Internal-Key` y llamados únicamente por ms-autenticacion (RN-56 y RN-53). El servicio envía el correo con el enlace o el código y nunca registra el valor en claro (RNF-11).
+
+### RF-41 — Aviso de vencimiento de membresía
+Una tarea programada (cron configurable, por defecto 8:00 a. m.) consulta las membresías activas cuya fecha de vencimiento esté entre hoy y hoy + N días, donde N sale de la tabla `configuracion` (RF-36). Por cada membresía sin aviso previo envía un correo al cliente y registra una fila en `aviso_vencimiento`; la unicidad por membresía queda garantizada por la restricción única de la tabla (RN-58). Si el envío falla no se registra el aviso y se reintenta en la siguiente ejecución.
