@@ -71,6 +71,7 @@ Cerrar sesión (RF-26) no tiene endpoint: el frontend borra el token.
 | `GET /permisos` | `ROL_PERMISO_ADMINISTRAR` | Lista todos los permisos | RF-37 |
 | `PUT /roles/{id}/permisos` | `ROL_PERMISO_ADMINISTRAR` | Reemplaza los permisos de un rol | RF-37 |
 | `PUT /usuarios/{id}/rol` | `ROL_PERMISO_ADMINISTRAR` | Cambia el rol de un usuario | RF-37 |
+| `GET /perfil` | Solo el token | Datos personales de quien tiene la sesión iniciada (pantalla "Mi información"). El id sale del token, así que cada usuario solo ve los suyos | RES-09 |
 
 Reglas de RF-37: los permisos `ROL_PERMISO_ADMINISTRAR` y `USUARIO_ADMINISTRATIVO_REGISTRAR` son exclusivos del Administrador (no se le quitan ni se asignan a otro rol), y nadie puede cambiar su propio rol.
 

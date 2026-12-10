@@ -17,6 +17,7 @@ import Actividades from './paginas/actividades/Actividades.jsx'
 import Espacios from './paginas/actividades/Espacios.jsx'
 import Programacion from './paginas/actividades/Programacion.jsx'
 import Inicio from './paginas/panel/Inicio.jsx'
+import MiInformacion from './paginas/cliente/MiInformacion.jsx'
 
 // Pantallas reales ya construidas: ruta -> componente.
 // Cada responsable agrega aquí su pantalla cuando la termine; las rutas que no estén
@@ -60,6 +61,11 @@ function App() {
           <Route element={<RutaProtegida rolesPermitidos={['Administrador']} />}>
             <Route path="/usuarios/registrar" element={<RegistrarAdministrativo />} />
             <Route path="/usuarios/:idUsuario" element={<UsuarioDetalle />} />
+          </Route>
+
+          {/* Mi información: se abre desde la tarjeta del usuario (no está en el menú) */}
+          <Route element={<RutaProtegida rolesPermitidos={['Cliente']} />}>
+            <Route path="/cliente/informacion" element={<MiInformacion />} />
           </Route>
         </Route>
       </Route>

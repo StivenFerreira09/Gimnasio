@@ -76,6 +76,8 @@ src/
 | E. Actividades, espacios y programación · B. Inicio y panel | `actividades/`, `panel/` | Sergio David |
 | D. Membresías y beneficios | `membresias/` | Julian Rosas |
 | H. Vistas del cliente · I. Vistas del entrenador | `cliente/`, `entrenador/` | Por repartir |
+| H1. Mi información (cliente) | `cliente/` | Ana Martinez |
+| H2 a H8. Vistas del cliente · I. Vistas del entrenador | `cliente/`, `entrenador/` | Por repartir |
 
 ## Componentes comunes
 

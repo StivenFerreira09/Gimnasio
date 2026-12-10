@@ -85,7 +85,7 @@
 .menu-usuario {
   display: flex;
   align-items: center;
-  gap: var(--espacio-2);
+  gap: var(--espacio-1);
   margin-top: var(--espacio-3);
   padding: 10px;
   border-radius: var(--radio);
@@ -93,8 +93,30 @@
 }
 
 .menu-usuario-datos {
+  display: flex;
   flex: 1;
+  align-items: center;
+  gap: var(--espacio-2);
   min-width: 0; /* deja que el nombre largo se corte con "..." */
+}
+
+.menu-usuario-texto {
+  min-width: 0;
+}
+
+/* Cliente: el avatar y el nombre son un enlace a "Mi información" */
+.menu-usuario-enlace {
+  margin: -4px;
+  padding: 4px;
+  border-radius: var(--radio);
+  color: inherit;
+  text-decoration: none;
+}
+
+.menu-usuario-enlace:hover .menu-usuario-nombre,
+.menu-usuario-enlace.active .menu-usuario-nombre {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .menu-usuario-nombre {
@@ -162,6 +184,11 @@
 /* En el encabezado del celular el logo va más pequeño */
 .encabezado-marca .logo-texto {
   font-size: 20px;
+}
+
+/* Avatar del Cliente en el encabezado del celular: abre "Mi información" */
+.encabezado .avatar {
+  text-decoration: none;
 }
 
 /* Botón de cambio de tema: en la tarjeta del usuario y en el encabezado del celular */
