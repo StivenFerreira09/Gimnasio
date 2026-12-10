@@ -111,7 +111,24 @@ backend/api-gateway/
     └── resources/application.properties         puerto, .env y rutas
 ```
 
-## Pruebas realizadas
+## Pruebas automáticas
+
+`GatewaySeguridadTest` levanta el gateway en un puerto al azar y, en lugar de los microservicios, un servidor HTTP falso. No necesita MySQL ni los demás servicios:
+
+```bash
+./mvnw test -Dtest=GatewaySeguridadTest
+```
+
+| Prueba | Qué comprueba |
+| --- | --- |
+| Rutas públicas | `login` y `contrasena/**` pasan sin token y llegan sin el prefijo (`/api/autenticacion/login` → `/login`) |
+| Sin token | 401 `TOKEN_REQUERIDO`; la petición no llega al servicio |
+| Token con otra clave o vencido | 401 `TOKEN_INVALIDO` |
+| Token válido | Llega al servicio con el mismo encabezado `Authorization` |
+| `/internal/**` | 403 `ACCESO_DENEGADO` aunque el token sea válido |
+| CORS | La consulta previa desde `http://localhost:5173` se permite; desde otro origen, 403 |
+
+## Pruebas manuales
 
 Con `ms-autenticacion` en el puerto 8081 y el gateway en el 8080:
 

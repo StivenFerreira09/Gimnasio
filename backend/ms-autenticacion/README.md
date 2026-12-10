@@ -147,6 +147,24 @@ Los correos los envía `ms-notificaciones` (`NotificacionesClient`, por `/intern
 
 Si el correo no se puede enviar, la operación se deshace y responde `503 CORREO_NO_ENVIADO`. Para probar, ms-notificaciones debe estar encendido con la misma `INTERNAL_API_KEY` y una cuenta de correo configurada.
 
+## Pruebas automáticas
+
+Pruebas unitarias de los servicios con Mockito. No necesitan MySQL ni ms-notificaciones:
+
+```bash
+./mvnw test -Dtest='*ServiceTest'
+```
+
+| Clase | Qué comprueba |
+| --- | --- |
+| `AuthServiceTest` | Login correcto (token con rol, permisos y 120 minutos), credenciales inválidas, usuario sin contraseña e inactivo, token rechazado con otra clave |
+| `ContrasenaServiceTest` | Crear contraseña desde el enlace (vencido, usado, confirmación distinta) y recuperación: código nuevo, intentos, vencimiento, restablecer |
+| `UsuarioServiceTest` | Registro sin contraseña, enlace al frontend con su hash guardado, datos duplicados, roles permitidos por cada vía, permiso según el rol y correo no enviado |
+| `RolServiceTest` | Permisos exclusivos del Administrador, permisos repetidos o inexistentes y cambio de rol propio |
+| `TokenServiceTest` | Formato del token del enlace, hash SHA-256 y código de 6 dígitos |
+
+`./mvnw test` corre además `MsAutenticacionApplicationTests`, que sí necesita MySQL encendido.
+
 ## Problemas comunes
 
 | Síntoma | Causa | Solución |

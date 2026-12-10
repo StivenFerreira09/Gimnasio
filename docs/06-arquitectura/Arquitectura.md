@@ -69,6 +69,13 @@ Los flujos completos de registro, creación de contraseña, recuperación y avis
 3. Si todo es correcto, devuelve un **token JWT firmado** que contiene el id del usuario, su rol y sus permisos.
 4. El frontend guarda el token en el navegador y lo envía en cada petición, en el encabezado `Authorization: Bearer <token>`. Si el gateway responde 401 (token ausente, inválido o vencido), el frontend borra la sesión y vuelve a la pantalla de inicio de sesión.
 
+**Dónde se guarda el token.** El frontend guarda la sesión (token, nombre, rol y permisos) en el `localStorage` del navegador, con la clave `gimnasio_sesion`, para no pedir el inicio de sesión cada vez que se recarga la página. Si alguien lograra ejecutar un script propio dentro de la página (XSS), podría leer el token. Para reducir ese riesgo:
+
+- React escapa todo el texto que muestra, y el frontend no inserta HTML sin escapar.
+- El token vence (sección 4.3), y el gateway rechaza los tokens vencidos o alterados.
+
+La alternativa sería una cookie `httpOnly`, que el navegador envía pero ningún script puede leer. No se adoptó porque obliga a cambiar `ms-autenticacion` (emitir la cookie), el gateway (leerla en lugar del encabezado `Authorization`) y agregar protección CSRF, que hoy no se necesita porque no hay cookies.
+
 **Contenido del token.** Lo firma `ms-autenticacion` con HS256 y la clave `JWT_SECRET`. Los demás microservicios lo validan con la misma clave y leen estos datos (claims):
 
 | Claim | Contenido | Ejemplo |
@@ -106,7 +113,7 @@ El token se valida sin consultar la base de datos, así que un cambio hecho desp
 - **Desactivar un usuario (RF-05, RF-35):** el usuario conserva el acceso hasta que su token vence.
 - **Cambiar los permisos de un rol (RF-37):** los cambios aplican cuando el usuario vuelve a iniciar sesión.
 
-Por eso el token debe durar poco. Su duración se configura con la variable `JWT_DURACION_MINUTOS`; si no se define, dura 120 minutos.
+Por eso el token no debe durar más de lo necesario. Su duración se configura con la variable `JWT_DURACION_MINUTOS`, sin cambiar el código. Se definió en **120 minutos**, el valor por defecto, para que el personal de recepción no tenga que iniciar sesión de nuevo en medio de la atención. Si se necesita más seguridad, basta con bajar ese valor en el `.env`.
 
 ### 4.4. CORS
 
