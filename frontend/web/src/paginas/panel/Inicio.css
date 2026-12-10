@@ -148,7 +148,7 @@
 }
 
 .inicio-agenda time {
-  color: var(--color-primario);
+  color: var(--color-primario-claro);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }

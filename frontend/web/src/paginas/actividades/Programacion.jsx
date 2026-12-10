@@ -129,6 +129,66 @@ function FormularioProgramacion({ actividades, espacios, entrenadores, alCerrar,
   )
 }
 
+function FormularioCambioEntrenador({ programacion, entrenadores, alCerrar, alGuardar }) {
+  const [idEntrenador, setIdEntrenador] = useState(String(programacion.idEntrenador || ''))
+  const [errorCambio, setErrorCambio] = useState('')
+  const [guardando, setGuardando] = useState(false)
+
+  async function enviar(evento) {
+    evento.preventDefault()
+    if (!idEntrenador) {
+      setErrorCambio('Selecciona un entrenador activo.')
+      return
+    }
+
+    setGuardando(true)
+    setErrorCambio('')
+    try {
+      await cliente.patch(
+        RUTA + '/programaciones/' + programacion.idProgramacion + '/entrenador',
+        { idEntrenador: Number(idEntrenador) },
+      )
+      alGuardar()
+    } catch (e) {
+      setErrorCambio(obtenerMensajeError(e))
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  return (
+    <Modal titulo="Cambiar entrenador" alCerrar={alCerrar}>
+      <form className="gestion-formulario" onSubmit={enviar}>
+        <p className="gestion-subtitulo">
+          {programacion.actividad} · {NOMBRES_DIA[programacion.diaSemana]} · {String(programacion.horaInicio).slice(0, 5)}
+        </p>
+        {errorCambio && <Aviso tipo="error">{errorCambio}</Aviso>}
+        <div className="gestion-campo">
+          <label htmlFor="cambiar-entrenador">Entrenador activo *</label>
+          <select
+            id="cambiar-entrenador"
+            className="gestion-control"
+            value={idEntrenador}
+            onChange={(evento) => { setIdEntrenador(evento.target.value); setErrorCambio('') }}
+            required
+          >
+            <option value="">Selecciona un entrenador</option>
+            {entrenadores.filter((entrenador) => entrenador.estado === 'Activo').map((entrenador) => (
+              <option key={entrenador.idUsuario} value={entrenador.idUsuario}>{entrenador.nombre}</option>
+            ))}
+          </select>
+        </div>
+        <div className="modal-acciones">
+          <Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton>
+          <Boton type="submit" disabled={guardando || !idEntrenador || idEntrenador === String(programacion.idEntrenador)}>
+            {guardando ? 'Guardando...' : 'Guardar cambio'}
+          </Boton>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
 function Programacion() {
   const { sesion, tienePermiso } = useAuth()
   const administrador = sesion?.rol === 'Administrador'
@@ -143,6 +203,7 @@ function Programacion() {
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [programacionDetalle, setProgramacionDetalle] = useState(null)
   const [programacionCancelar, setProgramacionCancelar] = useState(null)
+  const [programacionCambiarEntrenador, setProgramacionCambiarEntrenador] = useState(null)
   const [guardandoCancelacion, setGuardandoCancelacion] = useState(false)
   const [aviso, setAviso] = useState('')
 
@@ -211,6 +272,7 @@ function Programacion() {
   const puedeProgramar = administrador && tienePermiso('PROGRAMACION_CREAR')
   const puedeVerInscritos = tienePermiso('INSCRIPCION_CONSULTAR_PROGRAMACION')
   const puedeCancelar = tienePermiso('PROGRAMACION_CANCELAR')
+  const puedeCambiarEntrenador = administrador && tienePermiso('PROGRAMACION_ASIGNAR_ENTRENADOR')
 
   return (
     <section className="gestion programacion">
@@ -289,6 +351,9 @@ function Programacion() {
                         {puedeVerInscritos && (
                           <Boton variante="secundario" onClick={() => abrirDetalle(p)}>Inscritos</Boton>
                         )}
+                        {puedeCambiarEntrenador && p.estado !== 'Cancelada' && (
+                          <Boton variante="secundario" onClick={() => setProgramacionCambiarEntrenador(p)}>Cambiar entrenador</Boton>
+                        )}
                         {puedeCancelar && p.estado !== 'Cancelada' && (
                           <Boton variante="peligro" onClick={() => setProgramacionCancelar(p)}>Cancelar</Boton>
                         )}
@@ -346,6 +411,19 @@ function Programacion() {
             <Boton variante="secundario" onClick={() => setProgramacionDetalle(null)}>Cerrar</Boton>
           </div>
         </Modal>
+      )}
+
+      {programacionCambiarEntrenador && (
+        <FormularioCambioEntrenador
+          programacion={programacionCambiarEntrenador}
+          entrenadores={entrenadores}
+          alCerrar={() => setProgramacionCambiarEntrenador(null)}
+          alGuardar={() => {
+            setProgramacionCambiarEntrenador(null)
+            setAviso('El entrenador de la programación fue actualizado.')
+            setIntento((n) => n + 1)
+          }}
+        />
       )}
 
       {programacionCancelar && (

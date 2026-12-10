@@ -9,6 +9,7 @@ La interfaz usa tema oscuro por defecto y conserva un tema claro. Los componente
 | Uso | Variable |
 |---|---|
 | Verde de marca y acción principal | --color-primario |
+| Texto verde con contraste en ambos temas | --color-primario-claro |
 | Fondo general | --color-fondo |
 | Tarjetas y superficies | --color-superficie |
 | Menú lateral | --color-menu |
@@ -61,6 +62,7 @@ Las pantallas leen el cuerpo de respuesta de ApiResponse desde respuesta.data.da
 src/paginas/panel/Inicio.jsx atiende /inicio.
 
 - Administrador: consulta /panel-control/indicadores y presenta clientes activos, membresías activas, vencidas, próximas a vencer y actividades programadas. La fecha de corte y los días de aviso se muestran como contexto.
+- Las tarjetas usan el componente Icono para representar clientes, membresías y actividades; sus títulos y horas usan el color de texto verde para conservar contraste en tema claro y oscuro. Inicio importa Actividades.css porque reutiliza sus clases gestion-*.
 - Recepcionista: muestra accesos a tareas de atención y las actividades de hoy consultadas en /actividades/programaciones.
 - El panel de indicadores requiere DASHBOARD_CONSULTAR; la autorización final siempre corresponde al backend.
 
@@ -84,6 +86,8 @@ src/paginas/actividades/Espacios.jsx atiende /espacios y consume GET, POST y PUT
 src/paginas/actividades/Programacion.jsx atiende /programacion y consume GET /actividades/programaciones. El Administrador puede crear una programación con actividad, día, hora de inicio y fin, espacio y entrenador. El backend valida cruces de horario, el estado del entrenador y su horario fijo.
 
 Administrador y Recepcionista pueden consultar inscritos mediante GET /actividades/programaciones/{id}/inscritos. El Administrador puede cancelar una programación mediante PATCH /actividades/programaciones/{id}/cancelar; la confirmación explica que también se cancelan las inscripciones activas.
+
+El Administrador con permiso PROGRAMACION_ASIGNAR_ENTRENADOR puede cambiar el entrenador mediante PATCH /actividades/programaciones/{id}/entrenador enviando { idEntrenador }. La pantalla solo ofrece entrenadores activos y actualiza la agenda después de guardar.
 
 ## Accesibilidad e interacción
 

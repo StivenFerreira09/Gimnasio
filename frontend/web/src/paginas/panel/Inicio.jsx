@@ -4,6 +4,8 @@ import cliente, { obtenerMensajeError } from '../../api/cliente.js'
 import { useAuth } from '../../contexto/AuthContext.jsx'
 import Aviso from '../../componentes/Aviso.jsx'
 import Boton from '../../componentes/Boton.jsx'
+import Icono from '../../componentes/Icono.jsx'
+import '../actividades/Actividades.css'
 import './Inicio.css'
 
 const RUTA_PANEL = '/panel-control/indicadores'
@@ -11,11 +13,11 @@ const RUTA_PROGRAMACION = '/actividades/programaciones'
 const DIA_ACTUAL = ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado'][new Date().getDay()]
 const NOMBRE_DIA = { Miercoles: 'Miércoles', Sabado: 'Sábado' }
 const INDICADORES = [
-  ['clientesActivos', 'Clientes activos', 'Personas con cuenta activa', 'CL'],
-  ['membresiasActivas', 'Membresías activas', 'Vigentes hoy', 'MA'],
-  ['membresiasVencidas', 'Membresías vencidas', 'Requieren seguimiento', 'MV'],
-  ['membresiasProximasAVencer', 'Próximas a vencer', 'Dentro del período de aviso', 'PV'],
-  ['actividadesProgramadas', 'Actividades programadas', 'Clases en la agenda', 'AC'],
+  ['clientesActivos', 'Clientes activos', 'Personas con cuenta activa', 'clientes'],
+  ['membresiasActivas', 'Membresías activas', 'Vigentes hoy', 'membresias'],
+  ['membresiasVencidas', 'Membresías vencidas', 'Requieren seguimiento', 'membresias'],
+  ['membresiasProximasAVencer', 'Próximas a vencer', 'Dentro del período de aviso', 'membresias'],
+  ['actividadesProgramadas', 'Actividades programadas', 'Clases en la agenda', 'actividades'],
 ]
 
 function AccesoRapido({ to, titulo, descripcion }) {
@@ -83,7 +85,7 @@ function PanelAdministrador({ permiso }) {
           <div className="inicio-indicadores">
             {INDICADORES.map(([clave, titulo, detalle, icono]) => (
               <article key={clave} className={'inicio-tarjeta' + (clave.toLowerCase().includes('venc') && datos[clave] > 0 ? ' tiene-alerta' : '')}>
-                <div className="inicio-icono" aria-hidden="true">{icono}</div>
+                <div className="inicio-icono"><Icono nombre={icono} tamano={20} /></div>
                 <p className="inicio-valor">{Number(datos[clave] || 0).toLocaleString('es-CO')}</p>
                 <h2>{titulo}</h2>
                 <p className="inicio-detalle">{detalle}</p>
