@@ -198,3 +198,153 @@ describe('Entrenadores - registro de horarios', () => {
     expect(alCerrar).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('Entrenadores - validaciones de horarios', () => {
+  beforeEach(() => {
+    cliente.get.mockReset()
+    cliente.put.mockReset()
+    cliente.get.mockResolvedValue(respuesta([]))
+    cliente.put.mockResolvedValue({})
+    alCerrar.mockClear()
+  })
+
+  it('TE-36: impide guardar un horario sin bloques', async () => {
+    const user = userEvent.setup()
+
+    abrirHorario()
+
+    await screen.findByText('No hay horarios definidos.')
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Guardar horario',
+      })
+    )
+
+    expect(
+      screen.getByText(
+        'Debes agregar al menos un bloque de horario.'
+      )
+    ).toBeInTheDocument()
+
+    expect(cliente.put).not.toHaveBeenCalled()
+    expect(alCerrar).not.toHaveBeenCalled()
+  })
+
+  it('TE-37: rechaza una hora final anterior o igual a la inicial', async () => {
+    const user = userEvent.setup()
+
+    cliente.get.mockResolvedValueOnce(
+      respuesta([bloqueLunes])
+    )
+
+    abrirHorario()
+
+    const bloque = await screen.findByRole('group', {
+      name: 'Bloque 1',
+    })
+
+    const horaFin = within(bloque).getByLabelText(
+      'Hora de fin'
+    )
+
+    for (const hora of ['07:00', '08:00']) {
+      fireEvent.change(horaFin, {
+        target: { value: hora },
+      })
+
+      await user.click(
+        screen.getByRole('button', {
+          name: 'Guardar horario',
+        })
+      )
+
+      expect(
+        screen.getByText(
+          'La hora de fin debe ser posterior a la de inicio.'
+        )
+      ).toBeInTheDocument()
+
+      expect(cliente.put).not.toHaveBeenCalled()
+      expect(alCerrar).not.toHaveBeenCalled()
+    }
+  })
+
+  it('TE-38: rechaza bloques superpuestos el mismo dia', async () => {
+    const user = userEvent.setup()
+
+    cliente.get.mockResolvedValueOnce(
+      respuesta([
+        bloqueLunes,
+        {
+          diaSemana: 'Lunes',
+          horaInicio: '10:00',
+          horaFin: '14:00',
+        },
+      ])
+    )
+
+    abrirHorario()
+
+    await screen.findByRole('group', {
+      name: 'Bloque 2',
+    })
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Guardar horario',
+      })
+    )
+
+    expect(
+      screen.getByText(
+        'Existen horarios superpuestos el día Lunes.'
+      )
+    ).toBeInTheDocument()
+
+    expect(cliente.put).not.toHaveBeenCalled()
+    expect(alCerrar).not.toHaveBeenCalled()
+  })
+
+  it('TE-39: permite guardar bloques consecutivos sin superposicion', async () => {
+    const user = userEvent.setup()
+
+    const bloques = [
+      bloqueLunes,
+      {
+        diaSemana: 'Lunes',
+        horaInicio: '12:00',
+        horaFin: '16:00',
+      },
+    ]
+
+    cliente.get.mockResolvedValueOnce(
+      respuesta(bloques)
+    )
+
+    abrirHorario()
+
+    await screen.findByRole('group', {
+      name: 'Bloque 2',
+    })
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Guardar horario',
+      })
+    )
+
+    expect(cliente.put).toHaveBeenCalledTimes(1)
+
+    expect(cliente.put).toHaveBeenCalledWith(
+      ruta,
+      { bloques }
+    )
+
+    expect(alCerrar).toHaveBeenCalledTimes(1)
+
+    expect(
+      screen.queryByText(/Existen horarios superpuestos/)
+    ).not.toBeInTheDocument()
+  })
+})
