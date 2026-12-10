@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexto/AuthContext.jsx'
 import { opcionesDelRol, usaBarraInferior } from './menu.js'
 import Logo from '../componentes/Logo.jsx'
@@ -17,6 +17,18 @@ function obtenerIniciales(nombre) {
     .join('')
 }
 
+// Nombre y rol del usuario dentro de la tarjeta del menú
+function DatosUsuario({ nombre, rol }) {
+  return (
+    <div className="menu-usuario-texto">
+      <div className="menu-usuario-nombre" title={nombre}>
+        {nombre}
+      </div>
+      <div className="menu-usuario-rol">{rol}</div>
+    </div>
+  )
+}
+
 // Estructura común de las pantallas con sesión: menú + encabezado + contenido.
 // - Computador: menú lateral fijo a la izquierda para todos los roles; sin encabezado.
 // - Celular: Administrador y Recepcionista abren el menú con el botón ☰ del encabezado;
@@ -29,6 +41,10 @@ function MainLayout() {
 
   const opciones = opcionesDelRol(sesion.rol)
   const barraInferior = usaBarraInferior(sesion.rol)
+  // El Cliente abre "Mi información" desde la tarjeta del usuario
+  const RUTA_MI_INFORMACION = '/cliente/informacion'
+  const esCliente = sesion.rol === 'Cliente'
+  const iniciales = obtenerIniciales(sesion.nombre)
 
   function salir() {
     cerrarSesion()
@@ -70,15 +86,25 @@ function MainLayout() {
           ))}
         </nav>
 
-        {/* Tarjeta del usuario abajo del menú: nombre, rol y botón para cambiar el tema */}
+        {/* Tarjeta del usuario abajo del menú: nombre, rol y botón para cambiar el tema.
+            Para el Cliente, el nombre es un enlace a "Mi información" */}
         <div className="menu-usuario">
-          <span className="avatar">{obtenerIniciales(sesion.nombre)}</span>
-          <div className="menu-usuario-datos">
-            <div className="menu-usuario-nombre" title={sesion.nombre}>
-              {sesion.nombre}
+          {esCliente ? (
+            <NavLink
+              to={RUTA_MI_INFORMACION}
+              className="menu-usuario-datos menu-usuario-enlace"
+              title="Ver mi información"
+              onClick={() => setMenuAbierto(false)}
+            >
+              <span className="avatar">{iniciales}</span>
+              <DatosUsuario nombre={sesion.nombre} rol={sesion.rol} />
+            </NavLink>
+          ) : (
+            <div className="menu-usuario-datos">
+              <span className="avatar">{iniciales}</span>
+              <DatosUsuario nombre={sesion.nombre} rol={sesion.rol} />
             </div>
-            <div className="menu-usuario-rol">{sesion.rol}</div>
-          </div>
+          )}
           <button type="button" className="boton-tema" aria-label={textoTema} title={textoTema} onClick={cambiarTema}>
             <Icono nombre="tema" tamano={20} />
           </button>
@@ -109,6 +135,12 @@ function MainLayout() {
           <span className="encabezado-marca">
             <Logo />
           </span>
+          {/* En celular el Cliente no ve el menú lateral: su avatar abre "Mi información" */}
+          {esCliente && (
+            <Link to={RUTA_MI_INFORMACION} className="avatar" aria-label="Ver mi información" title="Ver mi información">
+              {iniciales}
+            </Link>
+          )}
           <button type="button" className="boton-tema" aria-label={textoTema} title={textoTema} onClick={cambiarTema}>
             <Icono nombre="tema" tamano={22} />
           </button>
