@@ -51,9 +51,10 @@ Los microservicios se llaman entre sí por HTTP, directamente, sin pasar por el 
 | `ms-clientes` / `ms-entrenadores` | `ms-autenticacion` | `POST /internal/usuarios/crear` | Crear el usuario con rol Cliente o Entrenador | Registro (RF-01, RF-20) |
 | `ms-clientes` / `ms-entrenadores` | `ms-autenticacion` | `PUT /internal/usuarios/{id}` | Editar nombre, documento, correo y teléfono, que se guardan en `usuario` | Edición (RF-04, RF-21) |
 | `ms-clientes` / `ms-entrenadores` | `ms-autenticacion` | `PATCH /internal/usuarios/{id}/estado` | Activar o desactivar la cuenta | Cambio de estado (RF-05, RF-35) |
-| `ms-autenticacion` | `ms-notificaciones` | Por definir | Enviar el enlace de creación de contraseña o el código de recuperación | Registro de cualquier usuario (RF-40) y recuperación de contraseña (RF-27) |
+| `ms-autenticacion` | `ms-notificaciones` | `POST /internal/notificaciones/enlace-contrasena` | Enviar el enlace de creación de contraseña | Registro de cualquier usuario (RF-40) |
+| `ms-autenticacion` | `ms-notificaciones` | `POST /internal/notificaciones/codigo-recuperacion` | Enviar el código de recuperación | Recuperación de contraseña (RF-27) |
 
-Los endpoints que solo usan otros microservicios llevan el prefijo `/internal/` y el gateway no los publica. Quien llama reenvía el token JWT del usuario que hace la operación, y `ms-autenticacion` valida que ese token tenga el permiso correspondiente (por ejemplo, `CLIENTE_REGISTRAR` o `ENTRENADOR_EDITAR`).
+Los endpoints que solo usan otros microservicios llevan el prefijo `/internal/` y el gateway no los publica. Quien llama reenvía el token JWT del usuario que hace la operación, y `ms-autenticacion` valida que ese token tenga el permiso correspondiente (por ejemplo, `CLIENTE_REGISTRAR` o `ENTRENADOR_EDITAR`). Las llamadas a `ms-notificaciones` no llevan token de usuario (la recuperación de contraseña ocurre sin sesión): se protegen con la clave interna `INTERNAL_API_KEY`, que se envía en la cabecera `X-Internal-Key`.
 
 Para **leer** datos de otro dominio no se hace una llamada HTTP: el microservicio consulta la tabla directamente en la base compartida. Por ejemplo, `ms-actividades` lee `membresia` y `tipo_membresia_actividad` para validar una inscripción (RF-15). Lo que nunca hace es **escribir** en tablas de otro dominio (sección 5).
 
@@ -95,7 +96,7 @@ Reglas que aplica el gateway, en este orden:
 
 El gateway solo valida el token: no revisa permisos. Reenvía la petición con el mismo encabezado `Authorization`, y el microservicio decide si el permiso alcanza.
 
-La clave con la que se firma el token se configura como variable de entorno (`JWT_SECRET`), compartida por el gateway y los microservicios. **Nunca se sube al repositorio.**
+La clave con la que se firma el token se configura como variable de entorno (`JWT_SECRET`), compartida por el gateway y los microservicios. **Nunca se sube al repositorio.** Lo mismo aplica a la clave interna `INTERNAL_API_KEY`.
 
 ### 4.3. Consecuencias de usar JWT
 
@@ -106,8 +107,6 @@ El token se valida sin consultar la base de datos, así que un cambio hecho desp
 - **Cambiar los permisos de un rol (RF-37):** los cambios aplican cuando el usuario vuelve a iniciar sesión.
 
 Por eso el token debe durar poco. Su duración se configura con la variable `JWT_DURACION_MINUTOS`; si no se define, dura 120 minutos.
-
-> **Por definir:** la duración definitiva del token y si se mantiene una lista de tokens revocados para que el cierre de sesión y la desactivación apliquen de inmediato.
 
 ### 4.4. CORS
 
