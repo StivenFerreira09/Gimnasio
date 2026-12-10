@@ -56,7 +56,7 @@ function RecuperarContrasena() {
   const [venceEn, setVenceEn] = useState(null) // fecha en que vence el código
   const [intentos, setIntentos] = useState(INTENTOS_PERMITIDOS) // intentos que quedan
   const [codigoInvalido, setCodigoInvalido] = useState(false) // venció o se agotaron los intentos
-  const [ahora, setAhora] = useState(Date.now())
+  const [ahora, setAhora] = useState(() => Date.now()) // la función solo se ejecuta la primera vez
 
   // Actualiza la hora cada segundo para la cuenta regresiva del código
   useEffect(() => {
