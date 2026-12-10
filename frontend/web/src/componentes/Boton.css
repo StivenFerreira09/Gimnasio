@@ -35,5 +35,5 @@
 /* Rojo con texto blanco */
 .boton-peligro {
   background: var(--color-peligro);
-  color: var(--color-texto-claro);
+  color: var(--color-texto-sobre-peligro);
 }

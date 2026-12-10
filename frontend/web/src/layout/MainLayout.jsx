@@ -4,6 +4,7 @@ import { useAuth } from '../contexto/AuthContext.jsx'
 import { opcionesDelRol, usaBarraInferior } from './menu.js'
 import Logo from '../componentes/Logo.jsx'
 import Icono from '../componentes/Icono.jsx'
+import { aplicarTema, leerTema } from '../estilos/tema.js'
 import './MainLayout.css'
 
 // Iniciales del nombre para el avatar: "Ana Martínez" -> "AM"
@@ -24,6 +25,7 @@ function MainLayout() {
   const { sesion, cerrarSesion } = useAuth()
   const navegar = useNavigate()
   const [menuAbierto, setMenuAbierto] = useState(false) // menú lateral en celular
+  const [tema, setTema] = useState(leerTema) // "oscuro" o "claro"
 
   const opciones = opcionesDelRol(sesion.rol)
   const barraInferior = usaBarraInferior(sesion.rol)
@@ -32,6 +34,16 @@ function MainLayout() {
     cerrarSesion()
     navegar('/login', { replace: true })
   }
+
+  // Pasa de oscuro a claro o al revés, y lo guarda en el navegador
+  function cambiarTema() {
+    const nuevoTema = tema === 'oscuro' ? 'claro' : 'oscuro'
+    aplicarTema(nuevoTema)
+    setTema(nuevoTema)
+  }
+
+  // Texto del botón: muestra el tema al que se va a cambiar
+  const textoTema = tema === 'oscuro' ? 'Tema claro' : 'Tema oscuro'
 
   // Clase de cada opción del menú: "activa" cuando es la pantalla actual
   const claseOpcion = ({ isActive }) => (isActive ? 'menu-opcion activa' : 'menu-opcion')
@@ -43,9 +55,6 @@ function MainLayout() {
         <div className="menu-logo">
           <Logo />
         </div>
-
-        {/* Nombre del rol encima de las opciones */}
-        <p className="menu-seccion">{sesion.rol}</p>
 
         <nav className="menu-opciones">
           {opciones.map((opcion) => (
@@ -61,13 +70,18 @@ function MainLayout() {
           ))}
         </nav>
 
-        {/* Tarjeta del usuario abajo del menú */}
+        {/* Tarjeta del usuario abajo del menú: nombre, rol y botón para cambiar el tema */}
         <div className="menu-usuario">
           <span className="avatar">{obtenerIniciales(sesion.nombre)}</span>
-          <div>
-            <div className="menu-usuario-nombre">{sesion.nombre}</div>
+          <div className="menu-usuario-datos">
+            <div className="menu-usuario-nombre" title={sesion.nombre}>
+              {sesion.nombre}
+            </div>
             <div className="menu-usuario-rol">{sesion.rol}</div>
           </div>
+          <button type="button" className="boton-tema" aria-label={textoTema} title={textoTema} onClick={cambiarTema}>
+            <Icono nombre="tema" tamano={20} />
+          </button>
         </div>
 
         <button type="button" className="menu-opcion menu-salir" onClick={salir}>
@@ -80,7 +94,7 @@ function MainLayout() {
       {menuAbierto && <div className="menu-fondo" onClick={() => setMenuAbierto(false)} />}
 
       <div className="layout-principal">
-        {/* Encabezado: solo en celular, con el botón ☰ y el logo */}
+        {/* Encabezado: solo en celular, con el botón ☰, el logo y el cambio de tema */}
         <header className="encabezado">
           {!barraInferior && (
             <button
@@ -95,6 +109,9 @@ function MainLayout() {
           <span className="encabezado-marca">
             <Logo />
           </span>
+          <button type="button" className="boton-tema" aria-label={textoTema} title={textoTema} onClick={cambiarTema}>
+            <Icono nombre="tema" tamano={22} />
+          </button>
         </header>
 
         {/* Aquí se muestra la pantalla de la ruta actual */}

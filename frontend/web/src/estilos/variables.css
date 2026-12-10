@@ -1,8 +1,7 @@
-/* Variables de diseño: colores, tipografía y espacios.
-   Tema oscuro con la paleta de marca: #69B537 (verde), #0E0E0E (negro), #D8F0C6 (verde claro)
-   y #EDEDED (gris claro). Tipografía, espacios y bordes tomados de Figma (página "00 · Fundamentos").
-   Todos los componentes usan estas variables, así que un cambio aquí se ve en todo el sistema. */
+/* Variables de diseño: colores, tipografía y espacios */
 :root {
+  color-scheme: dark;                 /* campos, barras de desplazamiento y calendario del navegador en oscuro */
+
   /* Marca */
   --color-primario: #69b537;          /* paleta: verde de marca. Botones principales, logo, opción activa */
   --color-primario-oscuro: #5a9c2f;   /* verde al pasar el mouse (un tono más oscuro del verde de marca) */
@@ -21,6 +20,7 @@
   --color-texto-menu: #c4c4c4;        /* opciones del menú */
   --color-texto-claro: #ededed;       /* paleta: gris claro. Títulos y texto sobre fondos oscuros */
   --color-texto-sobre-primario: #0e0e0e; /* paleta: negro. Texto sobre el botón verde */
+  --color-texto-sobre-peligro: #ededed;  /* texto del botón rojo */
 
   /* Bordes */
   --color-borde: #333333;             /* campos y tarjetas */
@@ -51,5 +51,50 @@
   --espacio-3: 1rem;
   --espacio-4: 1.5rem;
   --espacio-5: 2rem;
-  --radio: 6px;                       
+  --radio: 6px;
+}
+
+/* ---------- Tema claro ----------
+   Mismo verde de marca; fondos claros y textos oscuros.
+   Los textos de estado se oscurecen para que se lean sobre fondo blanco (contraste mínimo 4.5:1). */
+:root[data-tema='claro'] {
+  color-scheme: light;
+
+  /* Marca */
+  --color-primario-suave: #e3f2d7;
+  --color-primario-claro: #2f5a17;    /* texto verde oscuro sobre el fondo verde claro */
+
+  /* Fondos */
+  --color-fondo: #f4f5f1;
+  --color-superficie: #ffffff;
+  --color-menu: #ffffff;
+  --color-menu-activo: #eef0ea;
+
+  /* Textos */
+  --color-texto: #141414;
+  --color-texto-suave: #5b5f57;
+  --color-texto-menu: #3a3d37;
+  --color-texto-claro: #141414;
+  --color-texto-sobre-peligro: #ffffff;
+
+  /* Bordes */
+  --color-borde: #dcdfd7;
+  --color-borde-fuerte: #a9ada3;
+
+  /* Estados */
+  --color-exito: #2f6b14;
+  --color-exito-fondo: #e3f2d7;
+  --color-peligro: #b42318;
+  --color-peligro-fondo: #fdecea;
+  --color-alerta: #8a5a00;
+  --color-alerta-fondo: #fdf1d8;
+  --color-enlace: #1d5fc1;
+  --color-info-fondo: #e6effc;
+  --color-neutro: #55584f;
+  --color-neutro-fondo: #ebece7;
+}
+
+/* El panel con la foto del login conserva el texto claro en los dos temas */
+:root[data-tema='claro'] .acceso-panel {
+  --color-texto-claro: #ededed;
 }

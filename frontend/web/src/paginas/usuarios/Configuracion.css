@@ -1,0 +1,57 @@
+/* Configuración */
+.configuracion h1 {
+  margin: 0 0 var(--espacio-4);
+  font-size: var(--texto-titulo);
+  font-weight: 700;
+}
+
+.configuracion-mensaje {
+  color: var(--color-texto-suave);
+}
+
+/* Tarjeta con el formulario */
+.configuracion-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding: 20px;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: var(--color-superficie);
+}
+
+.configuracion-tarjeta h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.configuracion-ayuda {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-pequeno);
+}
+
+/* El campo no lleva margen abajo: la tarjeta ya separa sus elementos */
+.configuracion-campo .campo {
+  margin-bottom: 0;
+}
+
+/* Ayuda debajo del campo, pegada a él */
+.configuracion-ayuda-campo {
+  margin-top: var(--espacio-1);
+}
+
+.configuracion-botones {
+  display: flex;
+  gap: var(--espacio-2);
+}
+
+/* Confirmación en la esquina inferior derecha */
+.configuracion-aviso-flotante {
+  position: fixed;
+  right: var(--espacio-4);
+  bottom: var(--espacio-4);
+  left: var(--espacio-4);
+  max-width: 420px;
+  margin-left: auto;
+}

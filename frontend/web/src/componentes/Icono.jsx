@@ -1,8 +1,4 @@
 // Íconos del sistema, en SVG para no depender de imágenes.
-// Toman el color del texto que los rodea (currentColor): azules en los enlaces azules,
-// negros en la opción verde del menú, etc.
-//
-// Uso: <Icono nombre="ver" />  o  <Icono nombre="clientes" tamano={20} />
 // Para agregar uno nuevo se agrega su dibujo (path, circle, rect...) en DIBUJOS.
 
 const DIBUJOS = {
@@ -11,6 +7,14 @@ const DIBUJOS = {
     <>
       <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
       <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+
+  // Cambio de tema: círculo con la mitad rellena (claro / oscuro)
+  tema: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
     </>
   ),
 

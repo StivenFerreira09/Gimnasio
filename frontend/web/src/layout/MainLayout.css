@@ -31,15 +31,6 @@
   margin-bottom: var(--espacio-4);
 }
 
-/* Rol encima de las opciones: "ADMINISTRADOR" */
-.menu-seccion {
-  margin: 0 0 var(--espacio-2);
-  color: var(--color-texto-suave);
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
 .menu-opciones {
   display: flex;
   flex-direction: column;
@@ -101,7 +92,15 @@
   background: var(--color-menu-activo);
 }
 
+.menu-usuario-datos {
+  flex: 1;
+  min-width: 0; /* deja que el nombre largo se corte con "..." */
+}
+
 .menu-usuario-nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--fuente-titulos);
   font-weight: 600;
   color: var(--color-texto-claro);
@@ -163,6 +162,22 @@
 /* En el encabezado del celular el logo va más pequeño */
 .encabezado-marca .logo-texto {
   font-size: 20px;
+}
+
+/* Botón de cambio de tema: en la tarjeta del usuario y en el encabezado del celular */
+.boton-tema {
+  flex-shrink: 0;
+  display: flex;
+  padding: var(--espacio-1);
+  border: none;
+  border-radius: var(--radio);
+  background: none;
+  color: var(--color-texto-claro);
+  cursor: pointer;
+}
+
+.boton-tema:hover {
+  background: var(--color-fondo);
 }
 
 .boton-menu {
@@ -230,4 +245,14 @@
   .con-barra-inferior .contenido {
     padding-bottom: var(--espacio-5);
   }
+}
+
+/* En el tema claro el menú y el encabezado son blancos como las tarjetas:
+   una línea los separa del fondo */
+:root[data-tema='claro'] .menu-lateral {
+  border-right: 1px solid var(--color-borde);
+}
+
+:root[data-tema='claro'] .encabezado {
+  border-bottom: 1px solid var(--color-borde);
 }
